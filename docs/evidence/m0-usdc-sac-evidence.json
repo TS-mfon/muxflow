@@ -1,0 +1,201 @@
+{
+  "observedAt": "2026-12-21T04:27:18.075Z",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "health": {
+    "status": "healthy",
+    "latestLedger": 6360716,
+    "latestLedgerCloseTime": "1797827236",
+    "oldestLedger": 6239757,
+    "oldestLedgerCloseTime": "1797222437",
+    "ledgerRetentionWindow": 120960
+  },
+  "network": {
+    "friendbotUrl": "https://friendbot.stellar.org/",
+    "passphrase": "Test SDF Network ; September 2015",
+    "protocolVersion": 30
+  },
+  "usdc": {
+    "code": "USDC",
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    "sacContractId": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "computedContractIdFromSdk": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "instance": {
+      "liveUntilLedgerSeq": 9281229,
+      "lastModifiedLedgerSeq": 4609662,
+      "nativeInstance": {
+        "ext": "v0",
+        "contract": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+        "key": "ledger_key_contract_instance",
+        "durability": "persistent",
+        "val": {
+          "contract_instance": {
+            "executable": "stellar_asset",
+            "storage": [
+              {
+                "key": {
+                  "symbol": "METADATA"
+                },
+                "val": {
+                  "map": [
+                    {
+                      "key": {
+                        "symbol": "decimal"
+                      },
+                      "val": {
+                        "u32": 7
+                      }
+                    },
+                    {
+                      "key": {
+                        "symbol": "name"
+                      },
+                      "val": {
+                        "string": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+                      }
+                    },
+                    {
+                      "key": {
+                        "symbol": "symbol"
+                      },
+                      "val": {
+                        "string": "USDC"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "key": {
+                  "vec": [
+                    {
+                      "symbol": "Admin"
+                    }
+                  ]
+                },
+                "val": {
+                  "address": "CCELIKMY7RQ3BQERWSOQHLIVYC5E3UHLTLDYIO2NVS5XGFEXYER5UWSB"
+                }
+              },
+              {
+                "key": {
+                  "vec": [
+                    {
+                      "symbol": "AssetInfo"
+                    }
+                  ]
+                },
+                "val": {
+                  "vec": [
+                    {
+                      "symbol": "AlphaNum4"
+                    },
+                    {
+                      "map": [
+                        {
+                          "key": {
+                            "symbol": "asset_code"
+                          },
+                          "val": {
+                            "string": "USDC"
+                          }
+                        },
+                        {
+                          "key": {
+                            "symbol": "issuer"
+                          },
+                          "val": {
+                            "bytes": "423e7d05f2ecafbfec192b215a3f1be96aedb8d8e70254abe3413e0207de56b2"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "sampleTransferEvents": [
+    {
+      "id": "0027297596657709056-0000000000",
+      "ledger": 6355717,
+      "txHash": "7af1f6f14b535c1dbe5639df49a81cc8a5eb435982592bd3286ec316d3d37cee",
+      "contractId": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "topics": [
+        {
+          "type": "scvSymbol",
+          "native": "transfer"
+        },
+        {
+          "type": "scvAddress",
+          "native": "CAEXHALOIIIGPKDDZGRFCECXZKNYMNQNOX3WSWY6ZZ3VJZJJWEERUPIJ"
+        },
+        {
+          "type": "scvAddress",
+          "native": "GA6KH5VWPCHBOEF63X57SPX6T4H366YFFKKGCVDBTXT2N7JVL6PJCK7G"
+        },
+        {
+          "type": "scvString",
+          "native": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+        }
+      ],
+      "valueType": "scvI128",
+      "valueNative": "2700"
+    },
+    {
+      "id": "0027297596657709056-0000000001",
+      "ledger": 6355717,
+      "txHash": "7af1f6f14b535c1dbe5639df49a81cc8a5eb435982592bd3286ec316d3d37cee",
+      "contractId": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "topics": [
+        {
+          "type": "scvSymbol",
+          "native": "transfer"
+        },
+        {
+          "type": "scvAddress",
+          "native": "CAEXHALOIIIGPKDDZGRFCECXZKNYMNQNOX3WSWY6ZZ3VJZJJWEERUPIJ"
+        },
+        {
+          "type": "scvAddress",
+          "native": "GB6MGFGVDXTELY5PFFINGTTPA3MYHWDCS3GN5JXSCOBXI7QNR7OM55SY"
+        },
+        {
+          "type": "scvString",
+          "native": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+        }
+      ],
+      "valueType": "scvI128",
+      "valueNative": "897300"
+    },
+    {
+      "id": "0027297596657713152-0000000007",
+      "ledger": 6355717,
+      "txHash": "2213bee7d5d8975999470f68903d6d388be0fa48790406ae17193f95165dfe3b",
+      "contractId": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "topics": [
+        {
+          "type": "scvSymbol",
+          "native": "transfer"
+        },
+        {
+          "type": "scvAddress",
+          "native": "GBTQA6F4QWMC4IK7L4NO5H57J336NM7UB4GGZEZTGSGKWPX2DYVPBRY6"
+        },
+        {
+          "type": "scvAddress",
+          "native": "CAYPAQDKNWMHRATKU5DQ327VDHVRSIVK7UGVWT2A5SUZCUFTLUHXH2JA"
+        },
+        {
+          "type": "scvString",
+          "native": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+        }
+      ],
+      "valueType": "scvI128",
+      "valueNative": "914628000"
+    }
+  ]
+}

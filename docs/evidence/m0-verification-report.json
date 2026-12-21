@@ -1,0 +1,90 @@
+{
+  "scenario": "m0-technical-verification",
+  "status": "PASS",
+  "generatedAt": "2026-12-21T04:40:19.564Z",
+  "liveRpcChecked": true,
+  "sdkVersion": "17.5.0",
+  "assertions": {
+    "total": 14,
+    "passed": 14,
+    "failed": 0,
+    "results": [
+      {
+        "id": "A0.1",
+        "description": "Official W address generation matches SEP-23 vectors",
+        "passed": true
+      },
+      {
+        "id": "A0.2",
+        "description": "W address decoding recovers the exact underlying contract",
+        "passed": true
+      },
+      {
+        "id": "A0.3",
+        "description": "W address decoding recovers the exact uint64 ID",
+        "passed": true
+      },
+      {
+        "id": "A0.4",
+        "description": "IDs above JavaScript's safe integer range round-trip",
+        "passed": true
+      },
+      {
+        "id": "A0.5",
+        "description": "Invalid checksums and trailing-bit vectors are rejected",
+        "passed": true
+      },
+      {
+        "id": "A0.6",
+        "description": "Invalid address prefixes are rejected",
+        "passed": true
+      },
+      {
+        "id": "A0.7",
+        "description": "Address round-trip tests pass",
+        "passed": true
+      },
+      {
+        "id": "A0.8",
+        "description": "SAC transfer interface is verified from spec and live testnet",
+        "passed": true
+      },
+      {
+        "id": "A0.9",
+        "description": "Actual to_muxed_id event representation is verified",
+        "passed": true
+      },
+      {
+        "id": "A0.10",
+        "description": "Unsupported payment paths are explicitly rejected",
+        "passed": true
+      },
+      {
+        "id": "A0.11",
+        "description": "USDC SAC configuration matches live on-chain evidence",
+        "passed": true
+      },
+      {
+        "id": "A0.12",
+        "description": "SDK version supports Protocol 30 / CAP-84",
+        "passed": true
+      },
+      {
+        "id": "LIVE.1",
+        "description": "Live testnet RPC reports Protocol 30 and expected network",
+        "passed": true
+      },
+      {
+        "id": "LIVE.2",
+        "description": "Recorded live transfer is still verifiable as SUCCESS",
+        "passed": true
+      }
+    ]
+  },
+  "evidence": {
+    "nativeTransferTransaction": "c2bea3ff0adc9336dd2c8dc597956897abef3e146403ce68362b7f480d44399b",
+    "nativeTransferLedger": 6360467,
+    "usdcSacContract": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "usdcSampleEventCount": 3
+  }
+}

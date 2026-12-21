@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+coverage/
+.vitest/
+*.log
+.DS_Store
+.local/
+tmp/
+artifacts/
+

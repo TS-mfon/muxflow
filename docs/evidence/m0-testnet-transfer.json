@@ -1,0 +1,129 @@
+{
+  "observedAt": "2026-12-21T04:27:27.847Z",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "network": {
+    "friendbotUrl": "https://friendbot.stellar.org/",
+    "passphrase": "Test SDF Network ; September 2015",
+    "protocolVersion": 30
+  },
+  "health": {
+    "status": "healthy",
+    "latestLedger": 6360465,
+    "latestLedgerCloseTime": "1797825981",
+    "oldestLedger": 6239506,
+    "oldestLedgerCloseTime": "1797221182",
+    "ledgerRetentionWindow": 120960
+  },
+  "transfer": {
+    "sourcePublicKey": "GBXHVKQFDAWYU4TTWHIUR5QU4Z5VD6NU6RAKXA6OIG45VUF3TOCOVSWM",
+    "contractId": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "depositAddress": "WDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGD7777777777777AZS",
+    "baseAddress": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "muxedId": "18446744073709551615",
+    "amountStroops": "1000000",
+    "transactionHash": "c2bea3ff0adc9336dd2c8dc597956897abef3e146403ce68362b7f480d44399b",
+    "transactionStatus": "SUCCESS",
+    "transactionLedger": 6360467
+  },
+  "matchingEventCount": 3,
+  "event": {
+    "id": "0027317997752352768-0000000000",
+    "type": "contract",
+    "ledger": 6360467,
+    "ledgerClosedAt": "2026-12-21T04:06:31Z",
+    "contractId": {
+      "_id": {
+        "0": 215,
+        "1": 146,
+        "2": 139,
+        "3": 114,
+        "4": 194,
+        "5": 112,
+        "6": 60,
+        "7": 207,
+        "8": 234,
+        "9": 247,
+        "10": 235,
+        "11": 159,
+        "12": 244,
+        "13": 239,
+        "14": 77,
+        "15": 80,
+        "16": 74,
+        "17": 85,
+        "18": 168,
+        "19": 185,
+        "20": 121,
+        "21": 252,
+        "22": 155,
+        "23": 69,
+        "24": 14,
+        "25": 162,
+        "26": 200,
+        "27": 66,
+        "28": 180,
+        "29": 209,
+        "30": 206,
+        "31": 97
+      }
+    },
+    "transactionHash": "c2bea3ff0adc9336dd2c8dc597956897abef3e146403ce68362b7f480d44399b",
+    "operationIndex": 0,
+    "transactionIndex": 16,
+    "topicXdr": [
+      "AAAADwAAAAh0cmFuc2Zlcg==",
+      "AAAAEgAAAAAAAAAAbnqqBRgtinJzsdFI9hTme1H5tPRAq4POQbna0LubhOo=",
+      "AAAAEgAAAAHXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQ==",
+      "AAAADgAAAAZuYXRpdmUAAA=="
+    ],
+    "valueXdr": "AAAAEQAAAAEAAAACAAAADwAAAAZhbW91bnQAAAAAAAoAAAAAAAAAAAAAAAAAD0JAAAAADwAAAAt0b19tdXhlZF9pZAAAAAAF//////////8=",
+    "decodedTopics": [
+      {
+        "type": "scvSymbol",
+        "native": "transfer"
+      },
+      {
+        "type": "scvAddress",
+        "native": "GBXHVKQFDAWYU4TTWHIUR5QU4Z5VD6NU6RAKXA6OIG45VUF3TOCOVSWM"
+      },
+      {
+        "type": "scvAddress",
+        "native": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+      },
+      {
+        "type": "scvString",
+        "native": "native"
+      }
+    ],
+    "decodedValue": {
+      "type": "scvMap",
+      "native": {
+        "amount": "1000000",
+        "to_muxed_id": "18446744073709551615"
+      }
+    },
+    "valueMapEntries": [
+      {
+        "key": {
+          "type": "scvSymbol",
+          "native": "amount"
+        },
+        "value": {
+          "type": "scvI128",
+          "native": "1000000"
+        }
+      },
+      {
+        "key": {
+          "type": "scvSymbol",
+          "native": "to_muxed_id"
+        },
+        "value": {
+          "type": "scvU64",
+          "native": "18446744073709551615"
+        }
+      }
+    ]
+  },
+  "note": "Live Stellar testnet SAC transfer to a W address with muxed ID 18446744073709551615 (2^64-1). The 3 matching events for the native SAC in the transaction are the transfer event plus fee charge/refund events; only the event whose first topic is the symbol \"transfer\" is a payment candidate."
+}
