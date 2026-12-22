@@ -1,0 +1,24 @@
+{
+  "name": "@muxflow/indexer-service",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --root ../.. apps/indexer --passWithNoTests"
+  },
+  "dependencies": {
+    "@muxflow/core": "workspace:*",
+    "@muxflow/database": "workspace:*",
+    "@muxflow/event-decoder": "workspace:*",
+    "@muxflow/indexer": "workspace:*",
+    "@muxflow/payment-engine": "workspace:*",
+    "@muxflow/recovery": "workspace:*",
+    "@muxflow/stellar": "workspace:*",
+    "dotenv": "18.0.10",
+    "pino": "10.4.0",
+    "prom-client": "15.1.3"
+  }
+}

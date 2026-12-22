@@ -1,0 +1,205 @@
+{
+  "scenario": "M2-verification",
+  "milestone": "M2",
+  "title": "Stellar payment indexing and event decoding",
+  "status": "PASS",
+  "generatedAt": "2026-12-22T01:48:56.711Z",
+  "assertions": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "blocked": 0,
+    "notTested": 0,
+    "results": [
+      {
+        "id": "A2.1/A2.2",
+        "description": "Recorded live testnet SAC transfer fixture decodes to the exact contract, muxed ID, amount and transaction",
+        "status": "PASS"
+      },
+      {
+        "id": "A2.3/A2.4/A2.5/A2.6/A2.7",
+        "description": "Non-muxed, wrong-asset, unrelated, malformed and missing-ID events never become payments",
+        "status": "PASS"
+      },
+      {
+        "id": "A2.8/A2.9/A2.19/A2.20",
+        "description": "Duplicate and out-of-order delivery is deduplicated while the valid event is processed once",
+        "status": "PASS"
+      },
+      {
+        "id": "A2.10/A2.11/A2.12/A2.13/A2.14/A2.15/A2.16/A2.17/A2.18",
+        "description": "Retry, checkpoint recovery, empty pages, history-gap detection, network validation and transaction verification are covered",
+        "status": "PASS"
+      }
+    ]
+  },
+  "suites": [
+    {
+      "files": [
+        "packages/stellar/test/sac-events.test.ts",
+        "tests/unit/event-decoder.test.ts",
+        "tests/integration/indexer.test.ts",
+        "tests/chaos/recovery.test.ts"
+      ],
+      "totalTests": 34,
+      "passedTests": 34,
+      "failedTests": 0,
+      "testTitles": [
+        "chaos and recovery reclaims expired webhook, job and lock leases without touching live leases",
+        "chaos and recovery detects stale worker heartbeats",
+        "chaos and recovery detects unrecoverable checkpoint gaps and refuses to continue silently",
+        "chaos and recovery never regresses a durable checkpoint",
+        "chaos and recovery replays events after an engine restart without double-crediting",
+        "chaos and recovery attributes shuffled out-of-order events to the exact customers and amounts",
+        "chaos and recovery stops a stalled RPC pagination cursor instead of looping forever",
+        "chaos and recovery rejects stale RPC ledger information behind the durable checkpoint",
+        "indexer integration A2.1/A2.2/A2.20 paginates events and attributes every valid payment",
+        "indexer integration A2.8/A2.9/A2.19 deduplicates repeated and out-of-order events across pages",
+        "indexer integration A2.10/A2.12/A2.11 resumes from the committed checkpoint after an RPC failure mid-pagination",
+        "indexer integration A2.13 handles an empty page without looping and advances the checkpoint",
+        "indexer integration A2.14 detects an unrecoverable RPC history gap and marks the checkpoint",
+        "indexer integration A2.15 rejects an RPC connected to the wrong network",
+        "indexer integration A2.16/A2.17/A2.18 processes multiple events per transaction and rejects failed transactions",
+        "indexer integration A2.3/A2.4/A2.5/A2.6/A2.7 handles non-muxed, wrong-asset, malformed, and missing-ID events safely",
+        "indexer integration retries a transient RPC failure before committing",
+        "SAC event decoder decodes a valid muxed SAC transfer",
+        "SAC event decoder rejects an event emitted by a different asset contract",
+        "SAC event decoder rejects a mismatched SEP-11 asset string",
+        "SAC event decoder ignores non-muxed transfers",
+        "SAC event decoder rejects a muxed transfer missing to_muxed_id",
+        "SAC event decoder rejects zero and negative amounts",
+        "SAC event decoder rejects malformed XDR safely",
+        "SAC event decoder rejects unexpected address types and topic counts",
+        "SAC event decoder ignores non-transfer SAC events such as fee events",
+        "SAC transfer event decoder decodes the live testnet muxed transfer event with max uint64 ID",
+        "SAC transfer event decoder accepts a valid USDC muxed transfer",
+        "SAC transfer event decoder ignores a non-muxed transfer",
+        "SAC transfer event decoder ignores non-transfer SAC events such as fee and approve",
+        "SAC transfer event decoder rejects wrong asset contract, wrong destination, and wrong asset string",
+        "SAC transfer event decoder rejects missing or non-u64 muxed IDs",
+        "SAC transfer event decoder rejects invalid amounts and malformed XDR",
+        "SAC transfer event decoder rejects wrong topic counts and non-string asset topics"
+      ],
+      "success": true,
+      "durationMs": 8936
+    }
+  ],
+  "commands": [],
+  "extra": {
+    "indexer_summary": {
+      "pages": 3,
+      "eventsObserved": 7,
+      "processed": 1,
+      "duplicates": 1,
+      "unmatched": 0,
+      "ignored": 2,
+      "rejected": 3,
+      "lastCommittedLedger": 200,
+      "rpcCursor": "c2",
+      "latestLedger": 200,
+      "oldestLedger": 1
+    },
+    "rpc_requests": [
+      {
+        "cursor": null,
+        "startLedger": 100,
+        "filters": [
+          {
+            "type": "contract",
+            "contractIds": [
+              "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
+            ]
+          }
+        ]
+      },
+      {
+        "cursor": "c1",
+        "startLedger": null,
+        "filters": [
+          {
+            "type": "contract",
+            "contractIds": [
+              "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
+            ]
+          }
+        ]
+      },
+      {
+        "cursor": "c2",
+        "startLedger": null,
+        "filters": [
+          {
+            "type": "contract",
+            "contractIds": [
+              "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
+            ]
+          }
+        ]
+      }
+    ],
+    "database_counts": {
+      "payments": 1,
+      "ledger_entries": 1,
+      "chain_events": 6,
+      "ignored": 2,
+      "rejected": 3
+    },
+    "suites": [
+      {
+        "files": [
+          "packages/stellar/test/sac-events.test.ts",
+          "tests/unit/event-decoder.test.ts",
+          "tests/integration/indexer.test.ts",
+          "tests/chaos/recovery.test.ts"
+        ],
+        "totalTests": 34,
+        "passedTests": 34,
+        "failedTests": 0,
+        "testTitles": [
+          "chaos and recovery reclaims expired webhook, job and lock leases without touching live leases",
+          "chaos and recovery detects stale worker heartbeats",
+          "chaos and recovery detects unrecoverable checkpoint gaps and refuses to continue silently",
+          "chaos and recovery never regresses a durable checkpoint",
+          "chaos and recovery replays events after an engine restart without double-crediting",
+          "chaos and recovery attributes shuffled out-of-order events to the exact customers and amounts",
+          "chaos and recovery stops a stalled RPC pagination cursor instead of looping forever",
+          "chaos and recovery rejects stale RPC ledger information behind the durable checkpoint",
+          "indexer integration A2.1/A2.2/A2.20 paginates events and attributes every valid payment",
+          "indexer integration A2.8/A2.9/A2.19 deduplicates repeated and out-of-order events across pages",
+          "indexer integration A2.10/A2.12/A2.11 resumes from the committed checkpoint after an RPC failure mid-pagination",
+          "indexer integration A2.13 handles an empty page without looping and advances the checkpoint",
+          "indexer integration A2.14 detects an unrecoverable RPC history gap and marks the checkpoint",
+          "indexer integration A2.15 rejects an RPC connected to the wrong network",
+          "indexer integration A2.16/A2.17/A2.18 processes multiple events per transaction and rejects failed transactions",
+          "indexer integration A2.3/A2.4/A2.5/A2.6/A2.7 handles non-muxed, wrong-asset, malformed, and missing-ID events safely",
+          "indexer integration retries a transient RPC failure before committing",
+          "SAC event decoder decodes a valid muxed SAC transfer",
+          "SAC event decoder rejects an event emitted by a different asset contract",
+          "SAC event decoder rejects a mismatched SEP-11 asset string",
+          "SAC event decoder ignores non-muxed transfers",
+          "SAC event decoder rejects a muxed transfer missing to_muxed_id",
+          "SAC event decoder rejects zero and negative amounts",
+          "SAC event decoder rejects malformed XDR safely",
+          "SAC event decoder rejects unexpected address types and topic counts",
+          "SAC event decoder ignores non-transfer SAC events such as fee events",
+          "SAC transfer event decoder decodes the live testnet muxed transfer event with max uint64 ID",
+          "SAC transfer event decoder accepts a valid USDC muxed transfer",
+          "SAC transfer event decoder ignores a non-muxed transfer",
+          "SAC transfer event decoder ignores non-transfer SAC events such as fee and approve",
+          "SAC transfer event decoder rejects wrong asset contract, wrong destination, and wrong asset string",
+          "SAC transfer event decoder rejects missing or non-u64 muxed IDs",
+          "SAC transfer event decoder rejects invalid amounts and malformed XDR",
+          "SAC transfer event decoder rejects wrong topic counts and non-string asset topics"
+        ],
+        "success": true,
+        "durationMs": 8936
+      }
+    ],
+    "suite_files": [
+      "packages/stellar/test/sac-events.test.ts",
+      "tests/unit/event-decoder.test.ts",
+      "tests/integration/indexer.test.ts",
+      "tests/chaos/recovery.test.ts"
+    ]
+  }
+}

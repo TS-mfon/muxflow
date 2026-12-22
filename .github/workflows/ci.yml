@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Build, test, and verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    services:
+      postgres:
+        image: postgres:17.6-alpine
+        env:
+          POSTGRES_USER: muxflow
+          POSTGRES_PASSWORD: muxflow
+          POSTGRES_DB: muxflow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U muxflow -d muxflow"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      MUXFLOW_TEST_ADMIN_DATABASE_URL: postgres://muxflow:muxflow@127.0.0.1:5432/postgres
+      MUXFLOW_SIM_ADMIN_DATABASE_URL: postgres://muxflow:muxflow@127.0.0.1:5432/postgres
+      MUXFLOW_DATABASE_URL: postgres://muxflow:muxflow@127.0.0.1:5432/muxflow
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm -r build
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test suite
+        run: pnpm test
+
+      - name: Verify milestone 1
+        run: pnpm verify:m1
+
+      - name: Verify milestone 2
+        run: pnpm verify:m2
+
+      - name: Verify milestone 3
+        run: pnpm verify:m3
+
+      - name: Verify milestone 4
+        run: pnpm verify:m4
+
+      - name: Verify milestone 5
+        run: pnpm verify:m5
+
+      - name: Package release artifacts
+        run: pnpm pack:release
+
+      - name: Generate SBOM
+        run: pnpm sbom
+
+      - name: Dependency audit
+        run: pnpm audit --audit-level high
+
+      - name: Validate Docker Compose configuration
+        run: docker compose --env-file .env.example config -q
+
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: muxflow-verification-evidence
+          path: |
+            docs/evidence
+            artifacts/release
+            artifacts/sbom.cdx.json
+          if-no-files-found: warn

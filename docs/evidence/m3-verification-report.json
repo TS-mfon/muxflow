@@ -1,0 +1,203 @@
+{
+  "scenario": "M3-verification",
+  "milestone": "M3",
+  "title": "Attribution, accounting and reconciliation",
+  "status": "PASS",
+  "generatedAt": "2026-12-22T01:49:47.681Z",
+  "assertions": {
+    "total": 17,
+    "passed": 17,
+    "failed": 0,
+    "blocked": 0,
+    "notTested": 0,
+    "results": [
+      {
+        "id": "A3.1/A3.2",
+        "description": "Payments to customer 001 and customer 002 are attributed to the exact customer with one ledger credit",
+        "status": "PASS"
+      },
+      {
+        "id": "A3.3",
+        "description": "Payments to unknown muxed IDs remain unmatched with no customer credit",
+        "status": "PASS"
+      },
+      {
+        "id": "A3.4/A3.19",
+        "description": "Repeated event delivery and replay never create a second payment or ledger credit",
+        "status": "PASS"
+      },
+      {
+        "id": "A3.5/A3.8",
+        "description": "Multiple payments produce separate records and exact per-customer aggregate totals",
+        "status": "PASS"
+      },
+      {
+        "id": "A3.6",
+        "description": "Multiple transfer events in one transaction are processed independently",
+        "status": "PASS"
+      },
+      {
+        "id": "A3.7",
+        "description": "Partial payments record the exact received amount and never mark an invoice fully paid",
+        "status": "PASS"
+      },
+      {
+        "id": "A3.9/A3.10",
+        "description": "Incorrect assets and failed transactions never create a customer credit",
+        "status": "PASS"
+      },
+      {
+        "id": "A3.11",
+        "description": "The accounting ledger is append-only and confirmed payment amounts are immutable",
+        "status": "PASS"
+      },
+      {
+        "id": "A3.12",
+        "description": "Read-only reconciliation passes on a clean ledger and records a durable run",
+        "status": "PASS"
+      },
+      {
+        "id": "A3.13",
+        "description": "Reconciliation detects a payment with no ledger credit",
+        "status": "PASS"
+      },
+      {
+        "id": "A3.14",
+        "description": "Reconciliation detects an amount mismatch between payment and ledger",
+        "status": "PASS"
+      },
+      {
+        "id": "A3.15",
+        "description": "Reconciliation detects attribution integrity errors",
+        "status": "PASS"
+      },
+      {
+        "id": "A3.16",
+        "description": "Unmatched payments and rejected events are reported as informational findings",
+        "status": "PASS"
+      },
+      {
+        "id": "A3.17",
+        "description": "Reconciliation detects undelivered webhooks and passes once delivery completes",
+        "status": "PASS"
+      },
+      {
+        "id": "A3.18",
+        "description": "Reconciliation detects checkpoint gaps and indexer lag",
+        "status": "PASS"
+      },
+      {
+        "id": "A3.19",
+        "description": "Reconciliation is read-only by default and never mutates financial history",
+        "status": "PASS"
+      },
+      {
+        "id": "I1-I15",
+        "description": "All fifteen financial integrity invariants are enforced and tested",
+        "status": "PASS"
+      }
+    ]
+  },
+  "suites": [
+    {
+      "files": [
+        "packages/core/test/money.test.ts",
+        "packages/core/test/payment-state.test.ts",
+        "packages/core/test/uint64.test.ts",
+        "tests/integration/payment-engine.test.ts",
+        "tests/integration/reconciliation.test.ts",
+        "tests/adversarial/financial-invariants.test.ts",
+        "tests/load/event-load.test.ts"
+      ],
+      "totalTests": 33,
+      "passedTests": 33,
+      "failedTests": 0,
+      "testTitles": [
+        "financial integrity invariants I1/I13: database rejects duplicate muxed IDs and destination reassignment",
+        "financial integrity invariants I2/I9: sequential and concurrent duplicate deliveries never double-credit",
+        "financial integrity invariants I3/I4/I5/I8: unmatched, wrong-asset, wrong-destination and failed transfers never credit",
+        "financial integrity invariants I6: confirmed payment amounts are immutable at the database layer",
+        "financial integrity invariants I7/I10/I11/I14: every credit is sourced, unique and sums exactly per customer",
+        "financial integrity invariants I15: integer arithmetic stays exact beyond JavaScript's safe integer range",
+        "financial integrity invariants allocates uint64 IDs above Number.MAX_SAFE_INTEGER and rejects exhaustion",
+        "financial integrity invariants rejects invalid contract, network and muxed-ID inputs before touching storage",
+        "event processing load processes 10,000 repeated deliveries of one event with a single credit",
+        "event processing load processes 10,000 shuffled events across 100 customers with exact totals",
+        "payment engine integration A3.1/A3.2 attributes payments to the exact customer and posts one ledger credit",
+        "payment engine integration A3.3 leaves unknown muxed IDs unmatched with no customer credit",
+        "payment engine integration A3.4/A3.19 ignores duplicate event delivery without a second credit",
+        "payment engine integration A3.5/A3.7/A3.8 records multiple and partial payments exactly",
+        "payment engine integration A3.6 processes two transfer events in the same transaction independently",
+        "payment engine integration A2.3/A2.4/A2.6/A2.7/A2.16/A2.18 rejects invalid or unsupported events",
+        "payment engine integration sorts a batch deterministically and paginates payment history",
+        "reconciliation integration passes on a clean ledger and records a durable run",
+        "reconciliation integration detects a missing ledger entry for an attributed payment",
+        "reconciliation integration detects an amount mismatch between payment and ledger entry",
+        "reconciliation integration detects an attribution integrity error when a payment is reassigned",
+        "reconciliation integration reports unmatched payments as informational without failing reconciliation",
+        "reconciliation integration reports rejected events as informational and counts them",
+        "reconciliation integration detects an undelivered webhook and passes once delivered",
+        "reconciliation integration detects a checkpoint gap and indexer lag",
+        "reconciliation integration is read-only by default and never mutates financial rows",
+        "exact integer money handling parses and formats USDC amounts with 7 decimals without floating point",
+        "exact integer money handling rejects fractional precision loss and malformed decimals",
+        "exact integer money handling enforces i128 bounds",
+        "payment state machine allows only forward payment transitions",
+        "payment state machine keeps attribution and accounting transitions separate",
+        "uint64 handling accepts the full unsigned 64-bit range",
+        "uint64 handling rejects overflow, negatives, non-canonical strings, and numbers"
+      ],
+      "success": true,
+      "durationMs": 32520
+    }
+  ],
+  "commands": [],
+  "extra": {
+    "simulation": {
+      "scenario": "100-customer-payment-attribution",
+      "status": "PASS",
+      "customers": {
+        "created": 100,
+        "unique_ids": 100,
+        "unique_addresses": 100
+      },
+      "payments": {
+        "valid_submitted": 300,
+        "valid_discovered": 300,
+        "valid_attributed": 300,
+        "duplicate_events": 30,
+        "duplicate_credits": 0,
+        "unmatched": 10,
+        "invalid_rejected": 30
+      },
+      "accounting": {
+        "expected_credits": 300,
+        "actual_credits": 300,
+        "amount_mismatches": 0,
+        "duplicate_ledger_entries": 0
+      },
+      "reconciliation": {
+        "passed": true,
+        "unresolved_issues": 0
+      },
+      "webhooks": {
+        "delivered": 300,
+        "failed": 0
+      },
+      "assertions": {
+        "passed": 111,
+        "failed": 0,
+        "failures": []
+      }
+    },
+    "suite_files": [
+      "packages/core/test/money.test.ts",
+      "packages/core/test/payment-state.test.ts",
+      "packages/core/test/uint64.test.ts",
+      "tests/integration/payment-engine.test.ts",
+      "tests/integration/reconciliation.test.ts",
+      "tests/adversarial/financial-invariants.test.ts",
+      "tests/load/event-load.test.ts"
+    ]
+  }
+}

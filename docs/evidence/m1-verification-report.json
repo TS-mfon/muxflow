@@ -1,0 +1,142 @@
+{
+  "scenario": "M1-verification",
+  "milestone": "M1",
+  "title": "Core SDK and address infrastructure",
+  "status": "PASS",
+  "generatedAt": "2026-12-22T01:48:04.104Z",
+  "assertions": {
+    "total": 10,
+    "passed": 10,
+    "failed": 0,
+    "blocked": 0,
+    "notTested": 0,
+    "results": [
+      {
+        "id": "A1.1",
+        "description": "Create one customer produces one record and one W address",
+        "status": "PASS"
+      },
+      {
+        "id": "A1.2",
+        "description": "Create 100 customers produces exactly 100 unique IDs and addresses",
+        "status": "PASS"
+      },
+      {
+        "id": "A1.3/A1.8",
+        "description": "Create 10,000 customers without duplicates and decode every address",
+        "status": "PASS"
+      },
+      {
+        "id": "A1.4/A1.14",
+        "description": "Repeated external IDs and idempotency keys never duplicate customers",
+        "status": "PASS"
+      },
+      {
+        "id": "A1.5",
+        "description": "1,000 concurrent creations allocate no duplicate IDs",
+        "status": "PASS"
+      },
+      {
+        "id": "A1.6",
+        "description": "Restart preserves existing IDs and addresses",
+        "status": "PASS"
+      },
+      {
+        "id": "A1.7/A1.11",
+        "description": "Archived destinations stay reserved and ID reuse is rejected by the database",
+        "status": "PASS"
+      },
+      {
+        "id": "A1.9/A1.10/A1.12",
+        "description": "Malformed contracts, invalid uint64 IDs and wrong networks are rejected",
+        "status": "PASS"
+      },
+      {
+        "id": "A1.13",
+        "description": "Migrations create all required tables from an empty database",
+        "status": "PASS"
+      },
+      {
+        "id": "A1.15",
+        "description": "Interrupted allocation leaves no partially created destination",
+        "status": "PASS"
+      }
+    ]
+  },
+  "suites": [
+    {
+      "files": [
+        "tests/unit/address-factory.test.ts",
+        "tests/unit/sdk.test.ts",
+        "tests/integration/customer-registry.test.ts",
+        "tests/load/allocation.test.ts"
+      ],
+      "totalTests": 18,
+      "passedTests": 18,
+      "failedTests": 0,
+      "testTitles": [
+        "customer registry integration A1.1/A1.2/A1.8 creates one and one hundred customers with unique decodable W addresses",
+        "customer registry integration A1.4/A1.14 returns the existing customer for repeated external IDs and idempotency keys",
+        "customer registry integration A1.5 allocates unique IDs under 1,000 concurrent customer creations",
+        "customer registry integration A1.6/A1.15 preserves customer IDs and addresses across service restarts",
+        "customer registry integration A1.7 reserves archived destinations and never reuses IDs",
+        "customer registry integration A1.9/A1.10/A1.12 rejects malformed contracts, invalid IDs, and wrong networks",
+        "customer registry integration A1.13 creates all required tables from an empty database",
+        "customer registry integration paginates customer listings without duplicates or gaps",
+        "AddressFactory generates and decodes W addresses for one underlying contract",
+        "AddressFactory rejects a W address whose base contract differs from the configured contract",
+        "AddressFactory rejects malformed contract IDs",
+        "MUXFLOW TypeScript SDK sends authenticated, idempotent customer creation requests",
+        "MUXFLOW TypeScript SDK encodes query parameters for paginated reads",
+        "MUXFLOW TypeScript SDK maps error envelopes to MuxFlowApiError",
+        "MUXFLOW TypeScript SDK rejects non-JSON error responses",
+        "MUXFLOW TypeScript SDK exposes reconciliation and webhook resources",
+        "MUXFLOW TypeScript SDK suspends a customer through the suspend endpoint",
+        "allocation load allocates and verifies 10,000 unique virtual destinations"
+      ],
+      "success": true,
+      "durationMs": 16030
+    }
+  ],
+  "commands": [],
+  "extra": {
+    "allocation_10000_ms": 1343,
+    "allocation_10000_rate_per_second": 7446,
+    "suites": [
+      {
+        "files": [
+          "tests/unit/address-factory.test.ts",
+          "tests/unit/sdk.test.ts",
+          "tests/integration/customer-registry.test.ts",
+          "tests/load/allocation.test.ts"
+        ],
+        "totalTests": 18,
+        "passedTests": 18,
+        "failedTests": 0,
+        "testTitles": [
+          "customer registry integration A1.1/A1.2/A1.8 creates one and one hundred customers with unique decodable W addresses",
+          "customer registry integration A1.4/A1.14 returns the existing customer for repeated external IDs and idempotency keys",
+          "customer registry integration A1.5 allocates unique IDs under 1,000 concurrent customer creations",
+          "customer registry integration A1.6/A1.15 preserves customer IDs and addresses across service restarts",
+          "customer registry integration A1.7 reserves archived destinations and never reuses IDs",
+          "customer registry integration A1.9/A1.10/A1.12 rejects malformed contracts, invalid IDs, and wrong networks",
+          "customer registry integration A1.13 creates all required tables from an empty database",
+          "customer registry integration paginates customer listings without duplicates or gaps",
+          "AddressFactory generates and decodes W addresses for one underlying contract",
+          "AddressFactory rejects a W address whose base contract differs from the configured contract",
+          "AddressFactory rejects malformed contract IDs",
+          "MUXFLOW TypeScript SDK sends authenticated, idempotent customer creation requests",
+          "MUXFLOW TypeScript SDK encodes query parameters for paginated reads",
+          "MUXFLOW TypeScript SDK maps error envelopes to MuxFlowApiError",
+          "MUXFLOW TypeScript SDK rejects non-JSON error responses",
+          "MUXFLOW TypeScript SDK exposes reconciliation and webhook resources",
+          "MUXFLOW TypeScript SDK suspends a customer through the suspend endpoint",
+          "allocation load allocates and verifies 10,000 unique virtual destinations"
+        ],
+        "success": true,
+        "durationMs": 16030
+      }
+    ],
+    "migrations_dir": "/home/sudodave/muxflow/migrations"
+  }
+}

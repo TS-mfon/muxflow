@@ -119,10 +119,10 @@ export function decodeSacTransferEvent(
     );
   }
 
-  if (context.topicsXdr.length !== 4) {
+  if (context.topicsXdr.length === 0) {
     return rejected(
       "UNSUPPORTED_EVENT_SIGNATURE",
-      "SAC transfer event must contain exactly four topics",
+      "SAC event must contain at least one topic",
       { topicCount: context.topicsXdr.length },
     );
   }
@@ -153,6 +153,13 @@ export function decodeSacTransferEvent(
       "UNSUPPORTED_EVENT_TYPE",
       `SAC event ${String(eventNameTopic.value)} is not a transfer`,
       { eventType: String(eventNameTopic.value) },
+    );
+  }
+  if (topics.length !== 4) {
+    return rejected(
+      "UNSUPPORTED_EVENT_SIGNATURE",
+      "SAC transfer event must contain exactly four topics",
+      { topicCount: topics.length },
     );
   }
 

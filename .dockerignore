@@ -1,0 +1,17 @@
+.git
+.github
+node_modules
+**/node_modules
+dist
+**/dist
+coverage
+.vitest
+artifacts
+docs
+tests
+scripts
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store

@@ -1,0 +1,38 @@
+{
+  "name": "@muxflow/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "muxflow": "./dist/bin.js"
+  },
+  "files": ["dist"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --root ../.. packages/cli --passWithNoTests"
+  },
+  "dependencies": {
+    "@muxflow/address-factory": "workspace:*",
+    "@muxflow/core": "workspace:*",
+    "@muxflow/customer-registry": "workspace:*",
+    "@muxflow/database": "workspace:*",
+    "@muxflow/indexer": "workspace:*",
+    "@muxflow/payment-engine": "workspace:*",
+    "@muxflow/reconciliation": "workspace:*",
+    "@muxflow/recovery": "workspace:*",
+    "@muxflow/sdk": "workspace:*",
+    "@muxflow/simulator": "workspace:*",
+    "@muxflow/stellar": "workspace:*",
+    "@muxflow/webhooks": "workspace:*",
+    "commander": "15.1.0",
+    "dotenv": "18.0.10"
+  }
+}

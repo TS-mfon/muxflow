@@ -1,0 +1,490 @@
+{
+  "scenario": "M5-verification",
+  "milestone": "M5",
+  "title": "Release, self-hosting and independent verification",
+  "status": "BLOCKED",
+  "generatedAt": "2026-12-22T01:47:06.759Z",
+  "assertions": {
+    "total": 28,
+    "passed": 24,
+    "failed": 0,
+    "blocked": 3,
+    "notTested": 1,
+    "results": [
+      {
+        "id": "A5.6-BUILD",
+        "description": "Workspace builds from source",
+        "status": "PASS"
+      },
+      {
+        "id": "A5.6-TYPECHECK",
+        "description": "Workspace typechecks",
+        "status": "PASS"
+      },
+      {
+        "id": "A5.18-TESTS",
+        "description": "Full test suite passes locally",
+        "status": "PASS"
+      },
+      {
+        "id": "A5.6",
+        "description": "Fresh source installation builds successfully",
+        "status": "PASS"
+      },
+      {
+        "id": "A5.16",
+        "description": "Clean checkout installs from lockfile with no undocumented dependency",
+        "status": "PASS"
+      },
+      {
+        "id": "A5.20",
+        "description": "Release artifacts are reproducible and versioned",
+        "status": "PASS"
+      },
+      {
+        "id": "A5.14",
+        "description": "Independent 100-customer local simulation passes",
+        "status": "PASS"
+      },
+      {
+        "id": "A5.15",
+        "description": "Full end-to-end payment records reconcile",
+        "status": "PASS"
+      },
+      {
+        "id": "A5.15-CHAOS",
+        "description": "Chaos simulation recovers with zero duplicate credits",
+        "status": "PASS"
+      },
+      {
+        "id": "A5.2",
+        "description": "System operates without MUXFLOW cloud access or telemetry",
+        "status": "PASS"
+      },
+      {
+        "id": "A5.4",
+        "description": "System uses operator-controlled PostgreSQL with no proprietary hosted database",
+        "status": "PASS"
+      },
+      {
+        "id": "A5.8",
+        "description": "CLI commands execute from the built package",
+        "status": "PASS"
+      },
+      {
+        "id": "A5.3",
+        "description": "System operates without a vendor-issued MUXFLOW API key",
+        "status": "PASS"
+      },
+      {
+        "id": "A5.9",
+        "description": "Invalid environment configuration is rejected",
+        "status": "PASS"
+      },
+      {
+        "id": "A5.10",
+        "description": "Database backup creates a checksummed logical backup",
+        "status": "PASS"
+      },
+      {
+        "id": "A5.11",
+        "description": "Database restore verifies checksum and preserves data integrity",
+        "status": "PASS"
+      },
+      {
+        "id": "A5.12",
+        "description": "OpenAPI documentation matches actual Fastify routes",
+        "status": "PASS"
+      },
+      {
+        "id": "A5.13",
+        "description": "SDK documentation covers every public API and SDK examples execute",
+        "status": "PASS"
+      },
+      {
+        "id": "A5.7",
+        "description": "Published npm tarballs install and the public SDK API works",
+        "status": "PASS"
+      },
+      {
+        "id": "A5.17",
+        "description": "No unresolved high or critical vulnerabilities and security tests pass",
+        "status": "PASS"
+      },
+      {
+        "id": "A5.19",
+        "description": "All dependencies have acceptable licenses and an SBOM is generated",
+        "status": "PASS"
+      },
+      {
+        "id": "A5.18-LOCAL",
+        "description": "Local CI-equivalent build, typecheck, test and security steps pass",
+        "status": "PASS"
+      },
+      {
+        "id": "A5.18-CI-FILE",
+        "description": "CI workflow contains the mandatory verification steps",
+        "status": "PASS"
+      },
+      {
+        "id": "A5.18",
+        "description": "Remote GitHub Actions CI execution",
+        "status": "NOT_TESTED"
+      },
+      {
+        "id": "A5.1-COMPOSE",
+        "description": "Docker Compose configuration validates",
+        "status": "PASS"
+      },
+      {
+        "id": "A5.1",
+        "description": "Fresh Docker Compose installation",
+        "status": "BLOCKED",
+        "detail": "Client:\n Version:           29.1.3\n API version:       1.52\n Go version:        go1.24.13\n Git commit:        29.1.3-0ubuntu4.1\n Built:             Wed Apr 29 16:40:20 2026\n OS/Arch:           linux/amd64\n Context:           default\n\npermission denied while trying to connect to the docker API at unix:///var/run/docker.sock\n\nCommand failed: docker version\npermission denied while trying to connect to the docker API at unix:///var/run/docker.sock"
+      },
+      {
+        "id": "A5.5",
+        "description": "Restart containers and preserve data",
+        "status": "BLOCKED",
+        "detail": "Client:\n Version:           29.1.3\n API version:       1.52\n Go version:        go1.24.13\n Git commit:        29.1.3-0ubuntu4.1\n Built:             Wed Apr 29 16:40:20 2026\n OS/Arch:           linux/amd64\n Context:           default\n\npermission denied while trying to connect to the docker API at unix:///var/run/docker.sock\n\nCommand failed: docker version\npermission denied while trying to connect to the docker API at unix:///var/run/docker.sock"
+      },
+      {
+        "id": "A5.14-TESTNET",
+        "description": "Live Stellar testnet 100-customer simulation",
+        "status": "BLOCKED",
+        "detail": "MUXFLOW_TESTNET_SECRET is not set; no real testnet transfers were submitted"
+      }
+    ]
+  },
+  "suites": [
+    {
+      "files": [
+        "tests/adversarial/security.test.ts",
+        "tests/adversarial/financial-invariants.test.ts",
+        "tests/chaos/recovery.test.ts",
+        "tests/unit/sdk.test.ts"
+      ],
+      "totalTests": 27,
+      "passedTests": 27,
+      "failedTests": 0,
+      "testTitles": [
+        "financial integrity invariants I1/I13: database rejects duplicate muxed IDs and destination reassignment",
+        "financial integrity invariants I2/I9: sequential and concurrent duplicate deliveries never double-credit",
+        "financial integrity invariants I3/I4/I5/I8: unmatched, wrong-asset, wrong-destination and failed transfers never credit",
+        "financial integrity invariants I6: confirmed payment amounts are immutable at the database layer",
+        "financial integrity invariants I7/I10/I11/I14: every credit is sourced, unique and sums exactly per customer",
+        "financial integrity invariants I15: integer arithmetic stays exact beyond JavaScript's safe integer range",
+        "financial integrity invariants allocates uint64 IDs above Number.MAX_SAFE_INTEGER and rejects exhaustion",
+        "financial integrity invariants rejects invalid contract, network and muxed-ID inputs before touching storage",
+        "security hardening validates environment configuration and rejects unsafe values",
+        "security hardening rejects forged, malformed and non-canonical W addresses",
+        "security hardening rejects webhook signature forgery, tampering and replay windows",
+        "security hardening blocks SSRF targets and unsafe webhook URL schemes",
+        "security hardening hardens API payload handling against oversized and prototype-polluting input",
+        "chaos and recovery reclaims expired webhook, job and lock leases without touching live leases",
+        "chaos and recovery detects stale worker heartbeats",
+        "chaos and recovery detects unrecoverable checkpoint gaps and refuses to continue silently",
+        "chaos and recovery never regresses a durable checkpoint",
+        "chaos and recovery replays events after an engine restart without double-crediting",
+        "chaos and recovery attributes shuffled out-of-order events to the exact customers and amounts",
+        "chaos and recovery stops a stalled RPC pagination cursor instead of looping forever",
+        "chaos and recovery rejects stale RPC ledger information behind the durable checkpoint",
+        "MUXFLOW TypeScript SDK sends authenticated, idempotent customer creation requests",
+        "MUXFLOW TypeScript SDK encodes query parameters for paginated reads",
+        "MUXFLOW TypeScript SDK maps error envelopes to MuxFlowApiError",
+        "MUXFLOW TypeScript SDK rejects non-JSON error responses",
+        "MUXFLOW TypeScript SDK exposes reconciliation and webhook resources",
+        "MUXFLOW TypeScript SDK suspends a customer through the suspend endpoint"
+      ],
+      "success": true,
+      "durationMs": 7986
+    },
+    {
+      "files": [
+        "tests/unit/sdk.test.ts"
+      ],
+      "totalTests": 6,
+      "passedTests": 6,
+      "failedTests": 0,
+      "testTitles": [
+        "MUXFLOW TypeScript SDK sends authenticated, idempotent customer creation requests",
+        "MUXFLOW TypeScript SDK encodes query parameters for paginated reads",
+        "MUXFLOW TypeScript SDK maps error envelopes to MuxFlowApiError",
+        "MUXFLOW TypeScript SDK rejects non-JSON error responses",
+        "MUXFLOW TypeScript SDK exposes reconciliation and webhook resources",
+        "MUXFLOW TypeScript SDK suspends a customer through the suspend endpoint"
+      ],
+      "success": true,
+      "durationMs": 773
+    }
+  ],
+  "commands": [
+    {
+      "command": "pnpm -r build",
+      "success": true,
+      "durationMs": 21458,
+      "outputTail": "Scope: 19 of 20 workspace projects\npackages/core build$ tsc -p tsconfig.json\npackages/core build: Done\npackages/database build$ tsc -p tsconfig.json\npackages/sdk build$ tsc -p tsconfig.json\npackages/stellar build$ tsc -p tsconfig.json\npackages/sdk build: Done\npackages/database build: Done\npackages/stellar build: Done\npackages/address-factory build$ tsc -p tsconfig.json\npackages/attribution build$ tsc -p tsconfig.json\npackages/event-decoder build$ tsc -p tsconfig.json\npackages/ledger build$ tsc -p tsconfig.json\npackages/attribution build: Done\npackages/reconciliation build$ tsc -p tsconfig.json\npackages/ledger build: Done\npackages/webhooks build$ tsc -p tsconfig.json\npackages/address-factory build: Done\npackages/event-decoder build: Done\npackages/reconciliation build: Done\npackages/webhooks build: Done\npackages/customer-registry build$ tsc -p tsconfig.json\npackages/payment-engine build$ tsc -p tsconfig.json\npackages/payment-engine build: Done\npackages/customer-registry build: Done\npackages/indexer build$ tsc -p tsconfig.json\npackages/recovery build$ tsc -p tsconfig.json\npackages/recovery build: Done\npackages/indexer build: Done\napps/api build$ tsc -p tsconfig.json\napps/indexer build$ tsc -p tsconfig.json\napps/simulator build$ tsc -p tsconfig.json\napps/worker build$ tsc -p tsconfig.json\napps/worker build: Done\napps/indexer build: Done\napps/simulator build: Done\napps/api build: Done\npackages/cli build$ tsc -p tsconfig.json\npackages/cli build: Done"
+    },
+    {
+      "command": "pnpm typecheck",
+      "success": true,
+      "durationMs": 58893,
+      "outputTail": "> muxflow@0.1.0 pretypecheck /home/sudodave/muxflow\n> pnpm -r build\n\nScope: 19 of 20 workspace projects\npackages/core build$ tsc -p tsconfig.json\npackages/core build: Done\npackages/database build$ tsc -p tsconfig.json\npackages/sdk build$ tsc -p tsconfig.json\npackages/stellar build$ tsc -p tsconfig.json\npackages/sdk build: Done\npackages/database build: Done\npackages/stellar build: Done\npackages/address-factory build$ tsc -p tsconfig.json\npackages/attribution build$ tsc -p tsconfig.json\npackages/event-decoder build$ tsc -p tsconfig.json\npackages/ledger build$ tsc -p tsconfig.json\npackages/attribution build: Done\npackages/reconciliation build$ tsc -p tsconfig.json\npackages/ledger build: Done\npackages/webhooks build$ tsc -p tsconfig.json\npackages/address-factory build: Done\npackages/event-decoder build: Done\npackages/reconciliation build: Done\npackages/webhooks build: Done\npackages/customer-registry build$ tsc -p tsconfig.json\npackages/payment-engine build$ tsc -p tsconfig.json\npackages/payment-engine build: Done\npackages/customer-registry build: Done\npackages/indexer build$ tsc -p tsconfig.json\npackages/recovery build$ tsc -p tsconfig.json\npackages/recovery build: Done\npackages/indexer build: Done\napps/api build$ tsc -p tsconfig.json\napps/indexer build$ tsc -p tsconfig.json\napps/simulator build$ tsc -p tsconfig.json\napps/worker build$ tsc -p tsconfig.json\napps/worker build: Done\napps/indexer build: Done\napps/simulator build: Done\napps/api build: Done\npackages/cli build$ tsc -p tsconfig.json\npackages/cli build: Done\n\n> muxflow@0.1.0 typecheck /home/sudodave/muxflow\n> pnpm -r typecheck\n\nScope: 19 of 20 workspace projects\npackages/core typecheck$ tsc -p tsconfig.json --noEmit\npackages/core typecheck: Done\npackages/sdk typecheck$ tsc -p tsconfig.json --noEmit\npackages/stellar typecheck$ tsc -p tsconfig.json --noEmit\npackages/database typecheck$ tsc -p tsconfig.json --noEmit\npackages/sdk typecheck: Done\npackages/database typecheck: Done\npackages/stellar typecheck: Done\npackages/address-factory typecheck$ tsc -p tsconfig.json --noEmit\npackages/attribution typecheck$ tsc -p tsconfig.json --noEmit\npackages/event-decoder typecheck$ tsc -p tsconfig.json --noEmit\npackages/ledger typecheck$ tsc -p tsconfig.json --noEmit\npackages/attribution typecheck: Done\npackages/reconciliation typecheck$ tsc -p tsconfig.json --noEmit\npackages/ledger typecheck: Done\npackages/webhooks typecheck$ tsc -p tsconfig.json --noEmit\npackages/address-factory typecheck: Done\npackages/event-decoder typecheck: Done\npackages/reconciliation typecheck: Done\npackages/webhooks typecheck: Done\npackages/customer-registry typecheck$ tsc -p tsconfig.json --noEmit\npackages/payment-engine typecheck$ tsc -p tsconfig.json --noEmit\npackages/payment-engine typecheck: Done\npackages/customer-registry typecheck: Done\npackages/indexer typecheck$ tsc -p tsconfig.json --noEmit\npackages/recovery typecheck$ tsc -p tsconfig.json --noEmit\npackages/recovery typecheck: Done\npackages/indexer typecheck: Done\napps/api typecheck$ tsc -p tsconfig.json --noEmit\napps/indexer typecheck$ tsc -p tsconfig.json --noEmit\napps/worker typecheck$ tsc -p tsconfig.json --noEmit\napps/simulator typecheck$ tsc -p tsconfig.json --noEmit\napps/worker typecheck: Done\napps/indexer typecheck: Done\napps/simulator typecheck: Done\napps/api typecheck: Done\npackages/cli typecheck$ tsc -p tsconfig.json --noEmit\npackages/cli typecheck: Done"
+    },
+    {
+      "command": "pnpm test",
+      "success": true,
+      "durationMs": 92782,
+      "outputTail": "> muxflow@0.1.0 pretest /home/sudodave/muxflow\n> pnpm -r build\n\nScope: 19 of 20 workspace projects\npackages/core build$ tsc -p tsconfig.json\npackages/core build: Done\npackages/database build$ tsc -p tsconfig.json\npackages/sdk build$ tsc -p tsconfig.json\npackages/stellar build$ tsc -p tsconfig.json\npackages/sdk build: Done\npackages/database build: Done\npackages/stellar build: Done\npackages/address-factory build$ tsc -p tsconfig.json\npackages/attribution build$ tsc -p tsconfig.json\npackages/event-decoder build$ tsc -p tsconfig.json\npackages/ledger build$ tsc -p tsconfig.json\npackages/attribution build: Done\npackages/reconciliation build$ tsc -p tsconfig.json\npackages/ledger build: Done\npackages/webhooks build$ tsc -p tsconfig.json\npackages/address-factory build: Done\npackages/event-decoder build: Done\npackages/reconciliation build: Done\npackages/webhooks build: Done\npackages/customer-registry build$ tsc -p tsconfig.json\npackages/payment-engine build$ tsc -p tsconfig.json\npackages/payment-engine build: Done\npackages/customer-registry build: Done\npackages/indexer build$ tsc -p tsconfig.json\npackages/recovery build$ tsc -p tsconfig.json\npackages/recovery build: Done\npackages/indexer build: Done\napps/api build$ tsc -p tsconfig.json\napps/indexer build$ tsc -p tsconfig.json\napps/simulator build$ tsc -p tsconfig.json\napps/worker build$ tsc -p tsconfig.json\napps/indexer build: Done\napps/worker build: Done\napps/simulator build: Done\napps/api build: Done\npackages/cli build$ tsc -p tsconfig.json\npackages/cli build: Done\n\n> muxflow@0.1.0 test /home/sudodave/muxflow\n> vitest run\n\n\n RUN  v4.1.12 /home/sudodave/muxflow\n\n[load] processed 10000 duplicate deliveries in 8219ms\n[load] built 10000 fixtures in 179ms, processed shuffled events in 21175ms (472 events/s)\n[load] allocated 10000 destinations in 1576ms (6345 customers/s)\n\n Test Files  22 passed (22)\n      Tests  135 passed (135)\n   Start at  02:43:32\n   Duration  69.88s (transform 1.11s, setup 0ms, import 13.86s, tests 122.34s, environment 3ms)"
+    },
+    {
+      "command": "pnpm install --frozen-lockfile --prefer-offline",
+      "success": true,
+      "durationMs": 1967,
+      "outputTail": "Scope: all 20 workspace projects\nLockfile is up to date, resolution step is skipped\nProgress: resolved 1, reused 0, downloaded 0, added 0\nPackages: +160\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\nProgress: resolved 160, reused 160, downloaded 0, added 159\nProgress: resolved 160, reused 160, downloaded 0, added 160, done\n WARN  Failed to create bin at /tmp/muxflow-clean-h24GsY/node_modules/.bin/muxflow. ENOENT: no such file or directory, open '/tmp/muxflow-clean-h24GsY/packages/cli/dist/bin.js'\n WARN  Failed to create bin at /tmp/muxflow-clean-h24GsY/node_modules/.bin/muxflow-simulate. ENOENT: no such file or directory, open '/tmp/muxflow-clean-h24GsY/apps/simulator/dist/cli.js'\n WARN  Failed to create bin at /tmp/muxflow-clean-h24GsY/packages/cli/node_modules/.bin/muxflow-simulate. ENOENT: no such file or directory, open '/tmp/muxflow-clean-h24GsY/apps/simulator/dist/cli.js'\n\ndevDependencies:\n+ @muxflow/address-factory 0.1.0 <- packages/address-factory\n+ @muxflow/attribution 0.1.0 <- packages/attribution\n+ @muxflow/cli 0.1.0 <- packages/cli\n+ @muxflow/core 0.1.0 <- packages/core\n+ @muxflow/customer-registry 0.1.0 <- packages/customer-registry\n+ @muxflow/database 0.1.0 <- packages/database\n+ @muxflow/event-decoder 0.1.0 <- packages/event-decoder\n+ @muxflow/indexer 0.1.0 <- packages/indexer\n+ @muxflow/ledger 0.1.0 <- packages/ledger\n+ @muxflow/payment-engine 0.1.0 <- packages/payment-engine\n+ @muxflow/reconciliation 0.1.0 <- packages/reconciliation\n+ @muxflow/recovery 0.1.0 <- packages/recovery\n+ @muxflow/sdk 0.1.0 <- packages/sdk\n+ @muxflow/server 0.1.0 <- apps/api\n+ @muxflow/simulator 0.1.0 <- apps/simulator\n+ @muxflow/stellar 0.1.0 <- packages/stellar\n+ @muxflow/webhooks 0.1.0 <- packages/webhooks\n+ @muxflow/worker 0.1.0 <- apps/worker\n+ @stellar/stellar-sdk 17.5.0\n+ @types/node 26.6.12\n+ @types/pg 8.23.1\n+ dotenv 18.0.10\n+ pg 8.23.1\n+ tsx 4.23.16\n+ typescript 5.9.3\n+ vitest 4.1.12\n\n WARN  Failed to create bin at /tmp/muxflow-clean-h24GsY/packages/cli/node_modules/.bin/muxflow-simulate. ENOENT: no such file or directory, open '/tmp/muxflow-clean-h24GsY/packages/cli/node_modules/@muxflow/simulator/dist/cli.js'\n WARN  Failed to create bin at /tmp/muxflow-clean-h24GsY/node_modules/.bin/muxflow. ENOENT: no such file or directory, open '/tmp/muxflow-clean-h24GsY/node_modules/@muxflow/cli/dist/bin.js'\n WARN  Failed to create bin at /tmp/muxflow-clean-h24GsY/node_modules/.bin/muxflow-simulate. ENOENT: no such file or directory, open '/tmp/muxflow-clean-h24GsY/node_modules/@muxflow/simulator/dist/cli.js'\nDone in 1.9s using pnpm v10.34.10"
+    },
+    {
+      "command": "pnpm -r build",
+      "success": true,
+      "durationMs": 21576,
+      "outputTail": "Scope: 19 of 20 workspace projects\npackages/core build$ tsc -p tsconfig.json\npackages/core build: Done\npackages/database build$ tsc -p tsconfig.json\npackages/sdk build$ tsc -p tsconfig.json\npackages/stellar build$ tsc -p tsconfig.json\npackages/sdk build: Done\npackages/database build: Done\npackages/stellar build: Done\npackages/address-factory build$ tsc -p tsconfig.json\npackages/attribution build$ tsc -p tsconfig.json\npackages/event-decoder build$ tsc -p tsconfig.json\npackages/ledger build$ tsc -p tsconfig.json\npackages/attribution build: Done\npackages/reconciliation build$ tsc -p tsconfig.json\npackages/ledger build: Done\npackages/webhooks build$ tsc -p tsconfig.json\npackages/address-factory build: Done\npackages/event-decoder build: Done\npackages/reconciliation build: Done\npackages/webhooks build: Done\npackages/payment-engine build$ tsc -p tsconfig.json\npackages/customer-registry build$ tsc -p tsconfig.json\npackages/payment-engine build: Done\npackages/customer-registry build: Done\npackages/indexer build$ tsc -p tsconfig.json\npackages/recovery build$ tsc -p tsconfig.json\npackages/recovery build: Done\npackages/indexer build: Done\napps/api build$ tsc -p tsconfig.json\napps/indexer build$ tsc -p tsconfig.json\napps/simulator build$ tsc -p tsconfig.json\napps/worker build$ tsc -p tsconfig.json\napps/indexer build: Done\napps/worker build: Done\napps/simulator build: Done\napps/api build: Done\npackages/cli build$ tsc -p tsconfig.json\npackages/cli build: Done"
+    },
+    {
+      "command": "pnpm pack:release",
+      "success": true,
+      "durationMs": 7940,
+      "outputTail": "> muxflow@0.1.0 pack:release /home/sudodave/muxflow\n> tsx scripts/pack-release.ts\n\n{\n  \"releaseDir\": \"/home/sudodave/muxflow/artifacts/release\",\n  \"packages\": 19,\n  \"documents\": 3,\n  \"manifest\": \"/home/sudodave/muxflow/artifacts/release/manifest.json\"\n}"
+    },
+    {
+      "command": "pnpm pack:release",
+      "success": true,
+      "durationMs": 7002,
+      "outputTail": "> muxflow@0.1.0 pack:release /home/sudodave/muxflow\n> tsx scripts/pack-release.ts\n\n{\n  \"releaseDir\": \"/home/sudodave/muxflow/artifacts/release\",\n  \"packages\": 19,\n  \"documents\": 3,\n  \"manifest\": \"/home/sudodave/muxflow/artifacts/release/manifest.json\"\n}"
+    },
+    {
+      "command": "npm install --prefer-offline --no-audit --no-fund /home/sudodave/muxflow/artifacts/release/muxflow-core-0.1.0.tgz /home/sudodave/muxflow/artifacts/release/muxflow-sdk-0.1.0.tgz",
+      "success": true,
+      "durationMs": 1108,
+      "outputTail": "added 3 packages in 1s\n\nnpm warn Unknown env config \"verify-deps-before-run\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options."
+    },
+    {
+      "command": "node --input-type=module -e import { MuxFlow } from '@muxflow/sdk'; const mux = new MuxFlow({ serverUrl: 'http://127.0.0.1:1', apiKey: 'test' }); if (typeof mux.customers.create !== 'function') process.exit(1); console.log('sdk-import-ok');",
+      "success": true,
+      "durationMs": 33,
+      "outputTail": "sdk-import-ok"
+    },
+    {
+      "command": "node apps/simulator/dist/cli.js --customers 100 --admin-database-url postgres://muxflow@127.0.0.1:55432/postgres --report-out /home/sudodave/muxflow/docs/evidence/sim-100-local.json --json",
+      "success": true,
+      "durationMs": 6924,
+      "outputTail": "{\n  \"scenario\": \"100-customer-payment-attribution\",\n  \"status\": \"PASS\",\n  \"mode\": \"local\",\n  \"generatedAt\": \"2026-12-22T01:45:38.981Z\",\n  \"durationMs\": 6312,\n  \"database\": {\n    \"name\": \"muxflow_sim_1797903932669_f191504f\",\n    \"kept\": false\n  },\n  \"customers\": {\n    \"created\": 100,\n    \"unique_ids\": 100,\n    \"unique_addresses\": 100\n  },\n  \"payments\": {\n    \"valid_submitted\": 300,\n    \"valid_discovered\": 300,\n    \"valid_attributed\": 300,\n    \"duplicate_events\": 30,\n    \"duplicate_credits\": 0,\n    \"unmatched\": 10,\n    \"invalid_rejected\": 30\n  },\n  \"accounting\": {\n    \"expected_credits\": 300,\n    \"actual_credits\": 300,\n    \"amount_mismatches\": 0,\n    \"duplicate_ledger_entries\": 0\n  },\n  \"reconciliation\": {\n    \"passed\": true,\n    \"unresolved_issues\": 0\n  },\n  \"webhooks\": {\n    \"delivered\": 300,\n    \"failed\": 0\n  },\n  \"assertions\": {\n    \"passed\": 111,\n    \"failed\": 0,\n    \"failures\": []\n  },\n  \"input_totals\": {\n    \"customers\": 100,\n    \"valid\": 300,\n    \"duplicates\": 30,\n    \"unknown\": 10,\n    \"nonMuxed\": 10,\n    \"wrongAsset\": 10,\n    \"malformed\": 10,\n    \"totalInputs\": 370\n  },\n  \"webhook_validation\": {\n    \"receiver_received\": 300,\n    \"valid_signatures\": 300,\n    \"payload_mismatches\": 0\n  },\n  \"extra\": {\n    \"webhook_attempt_failures\": 0,\n    \"reconciliation_run_id\": \"ef70d532-ba4a-4b06-8669-b7676dd32da7\",\n    \"reconciliation_summary\": {\n      \"counts\": {\n        \"chainEvents\": 340,\n        \"payments\": 310,\n        \"ledgerEntries\": 300,\n        \"webhookOutbox\": 300\n      },\n      \"issues\": {\n        \"total\": 40,\n        \"info\": 40,\n        \"warning\": 0,\n        \"critical\": 0,\n        \"unresolved\": 0\n      },\n      \"unmatchedPayments\": 10,\n      \"rejectedEvents\": 30,\n      \"passed\": true\n    },\n    \"database_integrity\": {\n      \"ok\": true,\n      \"checkedAt\": \"2026-12-22T01:45:38.973Z\",\n      \"checks\": [\n        {\n          \"name\": \"database_connectivity\",\n          \"passed\": true,\n          \"details\": {}\n        },\n        {\n          \"name\": \"required_tables\",\n          \"passed\": true,\n          \"details\": {\n            \"missing\": []\n          }\n        },\n        {\n          \"name\": \"unique_muxed_allocations\",\n          \"passed\": true,\n          \"details\": {\n            \"duplicates\": 0\n          }\n        },\n        {\n          \"name\": \"unique_payment_sources\",\n          \"passed\": true,\n          \"details\": {\n            \"duplicates\": 0\n          }\n        },\n        {\n          \"name\": \"one_credit_per_payment\",\n          \"passed\": true,\n          \"details\": {\n            \"duplicates\": 0\n          }\n        },\n        {\n          \"name\": \"attributed_payments_have_credit\",\n          \"passed\": true,\n          \"details\": {\n            \"count\": 0\n          }\n        },\n        {\n          \"name\": \"unmatched_payments_have_no_credit\",\n          \"passed\": true,\n          \"details\": {\n            \"count\": 0\n          }\n        },\n        {\n          \"name\": \"no_credit_for_failed_transactions\",\n          \"passed\": true,\n          \"details\": {\n            \"count\": 0\n          }\n        },\n        {\n          \"name\": \"attribution_matches_destination\",\n          \"passed\": true,\n          \"details\": {\n            \"count\": 0\n          }\n        },\n        {\n          \"name\": \"customer_credit_totals_match\",\n          \"passed\": true,\n          \"details\": {\n            \"count\": 0\n          }\n        },\n        {\n          \"name\": \"id_allocator_not_behind\",\n          \"passed\": true,\n          \"details\": {\n            \"behind\": []\n          }\n        }\n      ]\n    }\n  }\n}"
+    },
+    {
+      "command": "node apps/simulator/dist/cli.js chaos --customers 100 --admin-database-url postgres://muxflow@127.0.0.1:55432/postgres --report-out /home/sudodave/muxflow/docs/evidence/sim-chaos-100.json --json",
+      "success": true,
+      "durationMs": 23850,
+      "outputTail": "haos\",\n  \"generatedAt\": \"2026-12-22T01:46:02.019Z\",\n  \"durationMs\": 22412,\n  \"database\": {\n    \"name\": \"muxflow_sim_1797903939607_8a4b41ff\",\n    \"kept\": false\n  },\n  \"customers\": {\n    \"created\": 100,\n    \"unique_ids\": 100,\n    \"unique_addresses\": 100\n  },\n  \"payments\": {\n    \"valid_submitted\": 300,\n    \"valid_discovered\": 300,\n    \"valid_attributed\": 300,\n    \"duplicate_events\": 30,\n    \"duplicate_credits\": 0,\n    \"unmatched\": 10,\n    \"invalid_rejected\": 30\n  },\n  \"accounting\": {\n    \"expected_credits\": 300,\n    \"actual_credits\": 300,\n    \"amount_mismatches\": 0,\n    \"duplicate_ledger_entries\": 0\n  },\n  \"reconciliation\": {\n    \"passed\": true,\n    \"unresolved_issues\": 0\n  },\n  \"webhooks\": {\n    \"delivered\": 300,\n    \"failed\": 0\n  },\n  \"assertions\": {\n    \"passed\": 111,\n    \"failed\": 0,\n    \"failures\": []\n  },\n  \"input_totals\": {\n    \"customers\": 100,\n    \"valid\": 300,\n    \"duplicates\": 30,\n    \"unknown\": 10,\n    \"nonMuxed\": 10,\n    \"wrongAsset\": 10,\n    \"malformed\": 10,\n    \"totalInputs\": 370\n  },\n  \"webhook_validation\": {\n    \"receiver_received\": 300,\n    \"valid_signatures\": 300,\n    \"payload_mismatches\": 0\n  },\n  \"extra\": {\n    \"webhook_attempt_failures\": 5,\n    \"reconciliation_run_id\": \"c32ccc30-7215-403d-9bbb-7521c84604a9\",\n    \"reconciliation_summary\": {\n      \"counts\": {\n        \"chainEvents\": 340,\n        \"payments\": 310,\n        \"ledgerEntries\": 300,\n        \"webhookOutbox\": 300\n      },\n      \"issues\": {\n        \"total\": 40,\n        \"info\": 40,\n        \"warning\": 0,\n        \"critical\": 0,\n        \"unresolved\": 0\n      },\n      \"unmatchedPayments\": 10,\n      \"rejectedEvents\": 30,\n      \"passed\": true\n    },\n    \"database_integrity\": {\n      \"ok\": true,\n      \"checkedAt\": \"2026-12-22T01:46:02.009Z\",\n      \"checks\": [\n        {\n          \"name\": \"database_connectivity\",\n          \"passed\": true,\n          \"details\": {}\n        },\n        {\n          \"name\": \"required_tables\",\n          \"passed\": true,\n          \"details\": {\n            \"missing\": []\n          }\n        },\n        {\n          \"name\": \"unique_muxed_allocations\",\n          \"passed\": true,\n          \"details\": {\n            \"duplicates\": 0\n          }\n        },\n        {\n          \"name\": \"unique_payment_sources\",\n          \"passed\": true,\n          \"details\": {\n            \"duplicates\": 0\n          }\n        },\n        {\n          \"name\": \"one_credit_per_payment\",\n          \"passed\": true,\n          \"details\": {\n            \"duplicates\": 0\n          }\n        },\n        {\n          \"name\": \"attributed_payments_have_credit\",\n          \"passed\": true,\n          \"details\": {\n            \"count\": 0\n          }\n        },\n        {\n          \"name\": \"unmatched_payments_have_no_credit\",\n          \"passed\": true,\n          \"details\": {\n            \"count\": 0\n          }\n        },\n        {\n          \"name\": \"no_credit_for_failed_transactions\",\n          \"passed\": true,\n          \"details\": {\n            \"count\": 0\n          }\n        },\n        {\n          \"name\": \"attribution_matches_destination\",\n          \"passed\": true,\n          \"details\": {\n            \"count\": 0\n          }\n        },\n        {\n          \"name\": \"customer_credit_totals_match\",\n          \"passed\": true,\n          \"details\": {\n            \"count\": 0\n          }\n        },\n        {\n          \"name\": \"id_allocator_not_behind\",\n          \"passed\": true,\n          \"details\": {\n            \"behind\": []\n          }\n        }\n      ]\n    }\n  },\n  \"chaos\": {\n    \"scenarios\": [\n      {\n        \"name\": \"out_of_order_and_duplicate_replay\",\n        \"status\": \"PASS\",\n        \"detail\": \"events shuffled, replayed after engine restart and replayed within the original batch\"\n      },\n      {\n        \"name\": \"webhook_transient_failures_and_retries\",\n        \"status\": \"PASS\",\n        \"detail\": \"delivered=300 failed=0\"\n      },\n      {\n        \"name\": \"database_integrity_after_faults\",\n        \"status\": \"PASS\",\n        \"detail\": \"database integrity invariants verified after fault injection\"\n      }\n    ]\n  }\n}"
+    },
+    {
+      "command": "node packages/cli/dist/bin.js --version",
+      "success": true,
+      "durationMs": 760,
+      "outputTail": "0.1.0"
+    },
+    {
+      "command": "node packages/cli/dist/bin.js bootstrap --json",
+      "success": true,
+      "durationMs": 786,
+      "outputTail": "{\n  \"tenantId\": \"00000000-0000-0000-0000-000000000001\",\n  \"network\": {\n    \"id\": \"testnet\",\n    \"name\": \"Stellar Testnet\",\n    \"passphrase\": \"Test SDF Network ; September 2015\",\n    \"rpcUrl\": \"http://127.0.0.1:1\",\n    \"minimumProtocolVersion\": 30,\n    \"enabled\": true\n  },\n  \"asset\": {\n    \"id\": \"2bcc394e-fe7e-421b-bcaf-2ea2d7f1140f\",\n    \"networkId\": \"testnet\",\n    \"code\": \"USDC\",\n    \"issuer\": \"GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5\",\n    \"contractId\": \"CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA\",\n    \"decimals\": 7,\n    \"sep0011Asset\": \"USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5\",\n    \"enabled\": true\n  },\n  \"destinationContractId\": \"CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA\",\n  \"indexerStartLedger\": null\n}"
+    },
+    {
+      "command": "node packages/cli/dist/bin.js keys create m5-cli --json",
+      "success": true,
+      "durationMs": 654,
+      "outputTail": "{\n  \"id\": \"929d38f1-1b60-416b-8e4f-4d4e06c4c844\",\n  \"name\": \"m5-cli\",\n  \"keyPrefix\": \"mf_8269b8ad5f28\",\n  \"permissions\": [\n    \"read\",\n    \"write\"\n  ],\n  \"apiKey\": \"mf_8269b8ad5f28_ITHDPAsVAvQwd0YfzqXUEOTDfEQ4Bh-MZSBwu_39lBw\"\n}"
+    },
+    {
+      "command": "node packages/cli/dist/bin.js customer create m5_cli_customer --json",
+      "success": true,
+      "durationMs": 769,
+      "outputTail": "{\n  \"id\": \"7d05001e-2bfd-4b2a-aecd-55987bc8c596\",\n  \"tenantId\": \"00000000-0000-0000-0000-000000000001\",\n  \"externalId\": \"m5_cli_customer\",\n  \"status\": \"active\",\n  \"createdAt\": \"2026-12-22T01:46:06.495Z\",\n  \"updatedAt\": \"2026-12-22T01:46:06.495Z\",\n  \"archivedAt\": null,\n  \"destination\": {\n    \"id\": \"219c2110-1c91-4555-9197-54ec8ec1c238\",\n    \"tenantId\": \"00000000-0000-0000-0000-000000000001\",\n    \"customerId\": \"7d05001e-2bfd-4b2a-aecd-55987bc8c596\",\n    \"networkId\": \"testnet\",\n    \"contractId\": \"CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA\",\n    \"muxedId\": \"0\",\n    \"depositAddress\": \"WBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQCAAAAAAAAAAAAC3HW\",\n    \"status\": \"active\",\n    \"createdAt\": \"2026-12-22T01:46:06.495Z\",\n    \"archivedAt\": null\n  }\n}"
+    },
+    {
+      "command": "node packages/cli/dist/bin.js test --json",
+      "success": true,
+      "durationMs": 607,
+      "outputTail": "{\n  \"ok\": true,\n  \"checkedAt\": \"2026-12-22T01:46:07.152Z\",\n  \"checks\": [\n    {\n      \"name\": \"database_connectivity\",\n      \"passed\": true,\n      \"details\": {}\n    },\n    {\n      \"name\": \"required_tables\",\n      \"passed\": true,\n      \"details\": {\n        \"missing\": []\n      }\n    },\n    {\n      \"name\": \"unique_muxed_allocations\",\n      \"passed\": true,\n      \"details\": {\n        \"duplicates\": 0\n      }\n    },\n    {\n      \"name\": \"unique_payment_sources\",\n      \"passed\": true,\n      \"details\": {\n        \"duplicates\": 0\n      }\n    },\n    {\n      \"name\": \"one_credit_per_payment\",\n      \"passed\": true,\n      \"details\": {\n        \"duplicates\": 0\n      }\n    },\n    {\n      \"name\": \"attributed_payments_have_credit\",\n      \"passed\": true,\n      \"details\": {\n        \"count\": 0\n      }\n    },\n    {\n      \"name\": \"unmatched_payments_have_no_credit\",\n      \"passed\": true,\n      \"details\": {\n        \"count\": 0\n      }\n    },\n    {\n      \"name\": \"no_credit_for_failed_transactions\",\n      \"passed\": true,\n      \"details\": {\n        \"count\": 0\n      }\n    },\n    {\n      \"name\": \"attribution_matches_destination\",\n      \"passed\": true,\n      \"details\": {\n        \"count\": 0\n      }\n    },\n    {\n      \"name\": \"customer_credit_totals_match\",\n      \"passed\": true,\n      \"details\": {\n        \"count\": 0\n      }\n    },\n    {\n      \"name\": \"id_allocator_not_behind\",\n      \"passed\": true,\n      \"details\": {\n        \"behind\": []\n      }\n    }\n  ]\n}"
+    },
+    {
+      "command": "node packages/cli/dist/bin.js reconcile --json",
+      "success": true,
+      "durationMs": 1305,
+      "outputTail": "{\n  \"id\": \"9ee04afd-2ddd-4a9e-a061-7d826811f519\",\n  \"tenantId\": \"00000000-0000-0000-0000-000000000001\",\n  \"status\": \"passed\",\n  \"startedAt\": \"2026-12-22T01:46:08.368Z\",\n  \"finishedAt\": \"2026-12-22T01:46:08.368Z\",\n  \"summary\": {\n    \"counts\": {\n      \"chainEvents\": 0,\n      \"payments\": 0,\n      \"ledgerEntries\": 0,\n      \"webhookOutbox\": 0\n    },\n    \"issues\": {\n      \"total\": 0,\n      \"info\": 0,\n      \"warning\": 0,\n      \"critical\": 0,\n      \"unresolved\": 0\n    },\n    \"unmatchedPayments\": 0,\n    \"rejectedEvents\": 0,\n    \"passed\": true\n  },\n  \"issues\": []\n}"
+    },
+    {
+      "command": "node packages/cli/dist/bin.js report --format json",
+      "success": true,
+      "durationMs": 928,
+      "outputTail": "{\n  \"id\": \"9ee04afd-2ddd-4a9e-a061-7d826811f519\",\n  \"tenantId\": \"00000000-0000-0000-0000-000000000001\",\n  \"status\": \"passed\",\n  \"startedAt\": \"2026-12-22T01:46:08.368Z\",\n  \"finishedAt\": \"2026-12-22T01:46:08.368Z\",\n  \"summary\": {\n    \"counts\": {\n      \"payments\": 0,\n      \"chainEvents\": 0,\n      \"ledgerEntries\": 0,\n      \"webhookOutbox\": 0\n    },\n    \"issues\": {\n      \"info\": 0,\n      \"total\": 0,\n      \"warning\": 0,\n      \"critical\": 0,\n      \"unresolved\": 0\n    },\n    \"passed\": true,\n    \"rejectedEvents\": 0,\n    \"unmatchedPayments\": 0\n  },\n  \"issues\": []\n}"
+    },
+    {
+      "command": "node packages/cli/dist/bin.js verify --json",
+      "success": true,
+      "durationMs": 709,
+      "outputTail": "{\n  \"ok\": true,\n  \"checkedAt\": \"2026-12-22T01:46:10.099Z\",\n  \"checks\": [\n    {\n      \"name\": \"database_connectivity\",\n      \"passed\": true,\n      \"details\": {}\n    },\n    {\n      \"name\": \"required_tables\",\n      \"passed\": true,\n      \"details\": {\n        \"missing\": []\n      }\n    },\n    {\n      \"name\": \"unique_muxed_allocations\",\n      \"passed\": true,\n      \"details\": {\n        \"duplicates\": 0\n      }\n    },\n    {\n      \"name\": \"unique_payment_sources\",\n      \"passed\": true,\n      \"details\": {\n        \"duplicates\": 0\n      }\n    },\n    {\n      \"name\": \"one_credit_per_payment\",\n      \"passed\": true,\n      \"details\": {\n        \"duplicates\": 0\n      }\n    },\n    {\n      \"name\": \"attributed_payments_have_credit\",\n      \"passed\": true,\n      \"details\": {\n        \"count\": 0\n      }\n    },\n    {\n      \"name\": \"unmatched_payments_have_no_credit\",\n      \"passed\": true,\n      \"details\": {\n        \"count\": 0\n      }\n    },\n    {\n      \"name\": \"no_credit_for_failed_transactions\",\n      \"passed\": true,\n      \"details\": {\n        \"count\": 0\n      }\n    },\n    {\n      \"name\": \"attribution_matches_destination\",\n      \"passed\": true,\n      \"details\": {\n        \"count\": 0\n      }\n    },\n    {\n      \"name\": \"customer_credit_totals_match\",\n      \"passed\": true,\n      \"details\": {\n        \"count\": 0\n      }\n    },\n    {\n      \"name\": \"id_allocator_not_behind\",\n      \"passed\": true,\n      \"details\": {\n        \"behind\": []\n      }\n    }\n  ]\n}"
+    },
+    {
+      "command": "node packages/cli/dist/bin.js backup --out /tmp/muxflow-m5-backup-1797903970112.jsonl",
+      "success": true,
+      "durationMs": 750,
+      "outputTail": "{\n  \"path\": \"/tmp/muxflow-m5-backup-1797903970112.jsonl\",\n  \"checksum\": \"5101d0ab1cbd715d75794672f41bb6bbed430cd40a34a197ef3559ff3c06665a\",\n  \"rowCounts\": {\n    \"schema_migrations\": 1,\n    \"tenants\": 1,\n    \"networks\": 1,\n    \"assets\": 2,\n    \"runtime_configs\": 1,\n    \"customers\": 1,\n    \"muxed_id_counters\": 1,\n    \"deposit_destinations\": 1,\n    \"chain_events\": 0,\n    \"payments\": 0,\n    \"ledger_entries\": 0,\n    \"checkpoints\": 0,\n    \"webhook_endpoints\": 0,\n    \"webhook_outbox\": 0,\n    \"webhook_attempts\": 0,\n    \"idempotency_keys\": 0,\n    \"reconciliation_runs\": 1,\n    \"reconciliation_issues\": 0,\n    \"system_locks\": 0,\n    \"jobs\": 0,\n    \"api_keys\": 1,\n    \"worker_heartbeats\": 0\n  },\n  \"createdAt\": \"2026-12-22T01:46:10.789Z\"\n}"
+    },
+    {
+      "command": "node packages/cli/dist/bin.js simulate --customers 100 --admin-database-url postgres://muxflow@127.0.0.1:55432/postgres --report-out /tmp/muxflow-m5-cli-sim-1797903970862.json --json",
+      "success": true,
+      "durationMs": 38435,
+      "outputTail": "{\n  \"scenario\": \"100-customer-payment-attribution\",\n  \"status\": \"PASS\",\n  \"mode\": \"local\",\n  \"generatedAt\": \"2026-12-22T01:46:38.453Z\",\n  \"durationMs\": 26940,\n  \"database\": {\n    \"name\": \"muxflow_sim_1797903971513_d16dc6eb\",\n    \"kept\": false\n  },\n  \"customers\": {\n    \"created\": 100,\n    \"unique_ids\": 100,\n    \"unique_addresses\": 100\n  },\n  \"payments\": {\n    \"valid_submitted\": 300,\n    \"valid_discovered\": 300,\n    \"valid_attributed\": 300,\n    \"duplicate_events\": 30,\n    \"duplicate_credits\": 0,\n    \"unmatched\": 10,\n    \"invalid_rejected\": 30\n  },\n  \"accounting\": {\n    \"expected_credits\": 300,\n    \"actual_credits\": 300,\n    \"amount_mismatches\": 0,\n    \"duplicate_ledger_entries\": 0\n  },\n  \"reconciliation\": {\n    \"passed\": true,\n    \"unresolved_issues\": 0\n  },\n  \"webhooks\": {\n    \"delivered\": 300,\n    \"failed\": 0\n  },\n  \"assertions\": {\n    \"passed\": 111,\n    \"failed\": 0,\n    \"failures\": []\n  },\n  \"input_totals\": {\n    \"customers\": 100,\n    \"valid\": 300,\n    \"duplicates\": 30,\n    \"unknown\": 10,\n    \"nonMuxed\": 10,\n    \"wrongAsset\": 10,\n    \"malformed\": 10,\n    \"totalInputs\": 370\n  },\n  \"webhook_validation\": {\n    \"receiver_received\": 300,\n    \"valid_signatures\": 300,\n    \"payload_mismatches\": 0\n  },\n  \"extra\": {\n    \"webhook_attempt_failures\": 0,\n    \"reconciliation_run_id\": \"0324dd27-d66b-4b43-87e9-286c33fd2f4a\",\n    \"reconciliation_summary\": {\n      \"counts\": {\n        \"chainEvents\": 340,\n        \"payments\": 310,\n        \"ledgerEntries\": 300,\n        \"webhookOutbox\": 300\n      },\n      \"issues\": {\n        \"total\": 40,\n        \"info\": 40,\n        \"warning\": 0,\n        \"critical\": 0,\n        \"unresolved\": 0\n      },\n      \"unmatchedPayments\": 10,\n      \"rejectedEvents\": 30,\n      \"passed\": true\n    },\n    \"database_integrity\": {\n      \"ok\": true,\n      \"checkedAt\": \"2026-12-22T01:46:38.444Z\",\n      \"checks\": [\n        {\n          \"name\": \"database_connectivity\",\n          \"passed\": true,\n          \"details\": {}\n        },\n        {\n          \"name\": \"required_tables\",\n          \"passed\": true,\n          \"details\": {\n            \"missing\": []\n          }\n        },\n        {\n          \"name\": \"unique_muxed_allocations\",\n          \"passed\": true,\n          \"details\": {\n            \"duplicates\": 0\n          }\n        },\n        {\n          \"name\": \"unique_payment_sources\",\n          \"passed\": true,\n          \"details\": {\n            \"duplicates\": 0\n          }\n        },\n        {\n          \"name\": \"one_credit_per_payment\",\n          \"passed\": true,\n          \"details\": {\n            \"duplicates\": 0\n          }\n        },\n        {\n          \"name\": \"attributed_payments_have_credit\",\n          \"passed\": true,\n          \"details\": {\n            \"count\": 0\n          }\n        },\n        {\n          \"name\": \"unmatched_payments_have_no_credit\",\n          \"passed\": true,\n          \"details\": {\n            \"count\": 0\n          }\n        },\n        {\n          \"name\": \"no_credit_for_failed_transactions\",\n          \"passed\": true,\n          \"details\": {\n            \"count\": 0\n          }\n        },\n        {\n          \"name\": \"attribution_matches_destination\",\n          \"passed\": true,\n          \"details\": {\n            \"count\": 0\n          }\n        },\n        {\n          \"name\": \"customer_credit_totals_match\",\n          \"passed\": true,\n          \"details\": {\n            \"count\": 0\n          }\n        },\n        {\n          \"name\": \"id_allocator_not_behind\",\n          \"passed\": true,\n          \"details\": {\n            \"behind\": []\n          }\n        }\n      ]\n    }\n  }\n}"
+    },
+    {
+      "command": "node packages/cli/dist/bin.js restore --in /tmp/muxflow-m5-backup-1797903970112.jsonl",
+      "success": true,
+      "durationMs": 578,
+      "outputTail": "{\n  \"path\": \"/tmp/muxflow-m5-backup-1797903970112.jsonl\",\n  \"restoredTables\": 10,\n  \"restoredRows\": 11,\n  \"checksumVerified\": true\n}"
+    },
+    {
+      "command": "node packages/cli/dist/bin.js verify --json",
+      "success": true,
+      "durationMs": 569,
+      "outputTail": "{\n  \"ok\": true,\n  \"checkedAt\": \"2026-12-22T01:46:52.748Z\",\n  \"checks\": [\n    {\n      \"name\": \"database_connectivity\",\n      \"passed\": true,\n      \"details\": {}\n    },\n    {\n      \"name\": \"required_tables\",\n      \"passed\": true,\n      \"details\": {\n        \"missing\": []\n      }\n    },\n    {\n      \"name\": \"unique_muxed_allocations\",\n      \"passed\": true,\n      \"details\": {\n        \"duplicates\": 0\n      }\n    },\n    {\n      \"name\": \"unique_payment_sources\",\n      \"passed\": true,\n      \"details\": {\n        \"duplicates\": 0\n      }\n    },\n    {\n      \"name\": \"one_credit_per_payment\",\n      \"passed\": true,\n      \"details\": {\n        \"duplicates\": 0\n      }\n    },\n    {\n      \"name\": \"attributed_payments_have_credit\",\n      \"passed\": true,\n      \"details\": {\n        \"count\": 0\n      }\n    },\n    {\n      \"name\": \"unmatched_payments_have_no_credit\",\n      \"passed\": true,\n      \"details\": {\n        \"count\": 0\n      }\n    },\n    {\n      \"name\": \"no_credit_for_failed_transactions\",\n      \"passed\": true,\n      \"details\": {\n        \"count\": 0\n      }\n    },\n    {\n      \"name\": \"attribution_matches_destination\",\n      \"passed\": true,\n      \"details\": {\n        \"count\": 0\n      }\n    },\n    {\n      \"name\": \"customer_credit_totals_match\",\n      \"passed\": true,\n      \"details\": {\n        \"count\": 0\n      }\n    },\n    {\n      \"name\": \"id_allocator_not_behind\",\n      \"passed\": true,\n      \"details\": {\n        \"behind\": []\n      }\n    }\n  ]\n}"
+    },
+    {
+      "command": "node --input-type=module -e import { MuxFlow } from \"@muxflow/sdk\"; const mux = new MuxFlow({ serverUrl: process.env.MUXFLOW_TEST_SERVER_URL, apiKey: process.env.MUXFLOW_TEST_API_KEY }); const customer = await mux.customers.create({ externalId: \"npm_package_smoke\" }); const payments = await mux.payments.list({ customerId: customer.id }); console.log(JSON.stringify({ depositAddress: customer.destination.depositAddress, payments: payments.items.length }));",
+      "success": true,
+      "durationMs": 158,
+      "outputTail": "{\"depositAddress\":\"WBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQCAAAAAAAAAAAAGLWW\",\"payments\":0}"
+    },
+    {
+      "command": "pnpm sbom",
+      "success": true,
+      "durationMs": 1437,
+      "outputTail": "> muxflow@0.1.0 sbom /home/sudodave/muxflow\n> tsx scripts/generate-sbom.ts\n\n{\n  \"path\": \"/home/sudodave/muxflow/artifacts/sbom.cdx.json\",\n  \"components\": 179,\n  \"licenses\": [\n    \"Apache-2.0\",\n    \"BSD-2-Clause\",\n    \"BSD-3-Clause\",\n    \"ISC\",\n    \"MIT\",\n    \"MPL-2.0\"\n  ],\n  \"sha256\": \"e68becd806d930f616ac7ece6b4647ac2ee7141a0699c8c7836e2755d43b3cce\"\n}"
+    },
+    {
+      "command": "docker compose --env-file .env.example config -q",
+      "success": true,
+      "durationMs": 814,
+      "outputTail": ""
+    },
+    {
+      "command": "docker version",
+      "success": false,
+      "durationMs": 118,
+      "outputTail": "Client:\n Version:           29.1.3\n API version:       1.52\n Go version:        go1.24.13\n Git commit:        29.1.3-0ubuntu4.1\n Built:             Wed Apr 29 16:40:20 2026\n OS/Arch:           linux/amd64\n Context:           default\n\npermission denied while trying to connect to the docker API at unix:///var/run/docker.sock\n\nCommand failed: docker version\npermission denied while trying to connect to the docker API at unix:///var/run/docker.sock"
+    }
+  ],
+  "extra": {
+    "audit": {
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0
+      },
+      "dependencies": 232,
+      "devDependencies": 0,
+      "optionalDependencies": 0,
+      "totalDependencies": 232
+    },
+    "licenses": [
+      "Apache-2.0",
+      "BSD-2-Clause",
+      "BSD-3-Clause",
+      "ISC",
+      "MIT",
+      "MPL-2.0"
+    ],
+    "sbom": "/home/sudodave/muxflow/artifacts/sbom.cdx.json",
+    "release": {
+      "packages": 19,
+      "documents": [
+        "README.md",
+        "CHANGELOG.md",
+        "LICENSE"
+      ],
+      "deterministic": true
+    },
+    "simulation": {
+      "status": "PASS",
+      "customers": {
+        "created": 100,
+        "unique_ids": 100,
+        "unique_addresses": 100
+      },
+      "payments": {
+        "valid_submitted": 300,
+        "valid_discovered": 300,
+        "valid_attributed": 300,
+        "duplicate_events": 30,
+        "duplicate_credits": 0,
+        "unmatched": 10,
+        "invalid_rejected": 30
+      },
+      "accounting": {
+        "expected_credits": 300,
+        "actual_credits": 300,
+        "amount_mismatches": 0,
+        "duplicate_ledger_entries": 0
+      },
+      "reconciliation": {
+        "passed": true,
+        "unresolved_issues": 0
+      },
+      "webhooks": {
+        "delivered": 300,
+        "failed": 0
+      },
+      "assertions": {
+        "passed": 111,
+        "failed": 0
+      }
+    },
+    "chaos": {
+      "status": "PASS",
+      "scenarios": [
+        {
+          "name": "out_of_order_and_duplicate_replay",
+          "status": "PASS",
+          "detail": "events shuffled, replayed after engine restart and replayed within the original batch"
+        },
+        {
+          "name": "webhook_transient_failures_and_retries",
+          "status": "PASS",
+          "detail": "delivered=300 failed=0"
+        },
+        {
+          "name": "database_integrity_after_faults",
+          "status": "PASS",
+          "detail": "database integrity invariants verified after fault injection"
+        }
+      ],
+      "duplicate_credits": 0,
+      "reconciliation": {
+        "passed": true,
+        "unresolved_issues": 0
+      }
+    },
+    "docker": {
+      "daemon_available": false,
+      "compose_config_valid": true,
+      "daemon_output": "Client:\n Version:           29.1.3\n API version:       1.52\n Go version:        go1.24.13\n Git commit:        29.1.3-0ubuntu4.1\n Built:             Wed Apr 29 16:40:20 2026\n OS/Arch:           linux/amd64\n Context:           default\n\npermission denied while trying to connect to the docker API at unix:///var/run/docker.sock\n\nCommand failed: docker version\npermission denied while trying to connect to the docker API at unix:///var/run/docker.sock"
+    },
+    "testnet": {
+      "secret_configured": false
+    },
+    "ci": {
+      "workflow": "/home/sudodave/muxflow/.github/workflows/ci.yml",
+      "remote_execution": "NOT_TESTED"
+    }
+  }
+}

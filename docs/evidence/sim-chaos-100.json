@@ -1,0 +1,181 @@
+{
+  "scenario": "chaos-100-customer-payment-attribution",
+  "status": "PASS",
+  "mode": "chaos",
+  "generatedAt": "2026-12-22T01:46:02.019Z",
+  "durationMs": 22412,
+  "database": {
+    "name": "muxflow_sim_1797903939607_8a4b41ff",
+    "kept": false
+  },
+  "customers": {
+    "created": 100,
+    "unique_ids": 100,
+    "unique_addresses": 100
+  },
+  "payments": {
+    "valid_submitted": 300,
+    "valid_discovered": 300,
+    "valid_attributed": 300,
+    "duplicate_events": 30,
+    "duplicate_credits": 0,
+    "unmatched": 10,
+    "invalid_rejected": 30
+  },
+  "accounting": {
+    "expected_credits": 300,
+    "actual_credits": 300,
+    "amount_mismatches": 0,
+    "duplicate_ledger_entries": 0
+  },
+  "reconciliation": {
+    "passed": true,
+    "unresolved_issues": 0
+  },
+  "webhooks": {
+    "delivered": 300,
+    "failed": 0
+  },
+  "assertions": {
+    "passed": 111,
+    "failed": 0,
+    "failures": []
+  },
+  "input_totals": {
+    "customers": 100,
+    "valid": 300,
+    "duplicates": 30,
+    "unknown": 10,
+    "nonMuxed": 10,
+    "wrongAsset": 10,
+    "malformed": 10,
+    "totalInputs": 370
+  },
+  "webhook_validation": {
+    "receiver_received": 300,
+    "valid_signatures": 300,
+    "payload_mismatches": 0
+  },
+  "extra": {
+    "webhook_attempt_failures": 5,
+    "reconciliation_run_id": "c32ccc30-7215-403d-9bbb-7521c84604a9",
+    "reconciliation_summary": {
+      "counts": {
+        "chainEvents": 340,
+        "payments": 310,
+        "ledgerEntries": 300,
+        "webhookOutbox": 300
+      },
+      "issues": {
+        "total": 40,
+        "info": 40,
+        "warning": 0,
+        "critical": 0,
+        "unresolved": 0
+      },
+      "unmatchedPayments": 10,
+      "rejectedEvents": 30,
+      "passed": true
+    },
+    "database_integrity": {
+      "ok": true,
+      "checkedAt": "2026-12-22T01:46:02.009Z",
+      "checks": [
+        {
+          "name": "database_connectivity",
+          "passed": true,
+          "details": {}
+        },
+        {
+          "name": "required_tables",
+          "passed": true,
+          "details": {
+            "missing": []
+          }
+        },
+        {
+          "name": "unique_muxed_allocations",
+          "passed": true,
+          "details": {
+            "duplicates": 0
+          }
+        },
+        {
+          "name": "unique_payment_sources",
+          "passed": true,
+          "details": {
+            "duplicates": 0
+          }
+        },
+        {
+          "name": "one_credit_per_payment",
+          "passed": true,
+          "details": {
+            "duplicates": 0
+          }
+        },
+        {
+          "name": "attributed_payments_have_credit",
+          "passed": true,
+          "details": {
+            "count": 0
+          }
+        },
+        {
+          "name": "unmatched_payments_have_no_credit",
+          "passed": true,
+          "details": {
+            "count": 0
+          }
+        },
+        {
+          "name": "no_credit_for_failed_transactions",
+          "passed": true,
+          "details": {
+            "count": 0
+          }
+        },
+        {
+          "name": "attribution_matches_destination",
+          "passed": true,
+          "details": {
+            "count": 0
+          }
+        },
+        {
+          "name": "customer_credit_totals_match",
+          "passed": true,
+          "details": {
+            "count": 0
+          }
+        },
+        {
+          "name": "id_allocator_not_behind",
+          "passed": true,
+          "details": {
+            "behind": []
+          }
+        }
+      ]
+    }
+  },
+  "chaos": {
+    "scenarios": [
+      {
+        "name": "out_of_order_and_duplicate_replay",
+        "status": "PASS",
+        "detail": "events shuffled, replayed after engine restart and replayed within the original batch"
+      },
+      {
+        "name": "webhook_transient_failures_and_retries",
+        "status": "PASS",
+        "detail": "delivered=300 failed=0"
+      },
+      {
+        "name": "database_integrity_after_faults",
+        "status": "PASS",
+        "detail": "database integrity invariants verified after fault injection"
+      }
+    ]
+  }
+}

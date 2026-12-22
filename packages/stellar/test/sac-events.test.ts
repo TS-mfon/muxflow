@@ -144,6 +144,10 @@ describe("SAC transfer event decoder", () => {
       expect(result.status).toBe("ignored");
       if (result.status === "ignored") expect(result.reason).toBe("UNSUPPORTED_EVENT_TYPE");
     }
+
+    const shortEvent = decodeSacTransferEvent(buildEvent({ eventName: "fee", topicCount: 1 }));
+    expect(shortEvent.status).toBe("ignored");
+    if (shortEvent.status === "ignored") expect(shortEvent.reason).toBe("UNSUPPORTED_EVENT_TYPE");
   });
 
   it("rejects wrong asset contract, wrong destination, and wrong asset string", () => {

@@ -1,0 +1,55 @@
+{
+  "scenario": "1-customer-testnet-integration",
+  "status": "BLOCKED",
+  "mode": "testnet",
+  "generatedAt": "2026-12-21T12:24:37.528Z",
+  "durationMs": 4538,
+  "customers": {
+    "created": 0,
+    "unique_ids": 0,
+    "unique_addresses": 0
+  },
+  "payments": {
+    "valid_submitted": 0,
+    "valid_discovered": 0,
+    "valid_attributed": 0,
+    "duplicate_events": 0,
+    "duplicate_credits": 0,
+    "unmatched": 0,
+    "invalid_rejected": 0
+  },
+  "accounting": {
+    "expected_credits": 0,
+    "actual_credits": 0,
+    "amount_mismatches": 0,
+    "duplicate_ledger_entries": 0
+  },
+  "reconciliation": {
+    "passed": false,
+    "unresolved_issues": 0
+  },
+  "webhooks": {
+    "delivered": 0,
+    "failed": 0
+  },
+  "assertions": {
+    "passed": 0,
+    "failed": 0,
+    "failures": []
+  },
+  "extra": {
+    "reason": "MUXFLOW_TESTNET_SECRET is not configured; no funded testnet source account was available to submit real transfers",
+    "asset": null,
+    "rpc_compatibility": {
+      "rpcUrl": "https://soroban-testnet.stellar.org",
+      "status": "healthy",
+      "passphrase": "Test SDF Network ; September 2015",
+      "protocolVersion": 30,
+      "latestLedger": 6366443,
+      "oldestLedger": 6245484,
+      "ledgerRetentionWindow": 120960,
+      "latestLedgerCloseTime": "1797855871"
+    },
+    "note": "Testnet simulation never reports PASS without real submitted transfers and verified attribution."
+  }
+}

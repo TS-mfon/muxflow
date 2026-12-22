@@ -6,4 +6,5 @@ export * from "./types.js";
 export * from "./payment-state.js";
 export * from "./event-identity.js";
 export * from "./config.js";
+export * from "./api-key.js";
 
