@@ -1,0 +1,249 @@
+{
+  "scenario": "100-customer-testnet-integration",
+  "status": "PASS",
+  "mode": "testnet",
+  "generatedAt": "2026-12-23T03:20:45.632Z",
+  "durationMs": 87263,
+  "database": {
+    "name": "muxflow_sim_1797995967437_034487c1",
+    "kept": false
+  },
+  "customers": {
+    "created": 100,
+    "unique_ids": 100,
+    "unique_addresses": 100
+  },
+  "payments": {
+    "valid_submitted": 100,
+    "valid_discovered": 100,
+    "valid_attributed": 100,
+    "duplicate_events": 0,
+    "duplicate_credits": 0,
+    "unmatched": 0,
+    "invalid_rejected": 78
+  },
+  "accounting": {
+    "expected_credits": 100,
+    "actual_credits": 100,
+    "amount_mismatches": 0,
+    "duplicate_ledger_entries": 0
+  },
+  "reconciliation": {
+    "passed": true,
+    "unresolved_issues": 0
+  },
+  "webhooks": {
+    "delivered": 100,
+    "failed": 0
+  },
+  "assertions": {
+    "passed": 7,
+    "failed": 0,
+    "failures": []
+  },
+  "extra": {
+    "asset": "XLM native SAC (verified test-only SAC for transfer simulation)",
+    "asset_contract_id": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "rpc_url": "https://soroban-testnet.stellar.org",
+    "rpc_compatibility": {
+      "rpcUrl": "https://soroban-testnet.stellar.org",
+      "status": "healthy",
+      "passphrase": "Test SDF Network ; September 2015",
+      "protocolVersion": 30,
+      "latestLedger": 6394460,
+      "oldestLedger": 6273501,
+      "ledgerRetentionWindow": 120960,
+      "latestLedgerCloseTime": "1797995957"
+    },
+    "transfer_ledgers": {
+      "first": 6394465,
+      "last": 6394472
+    },
+    "transactions": [
+      "908a23ed0862c31b696bc1a4f828456a5de74d0d4eafac62fbfa5efefef16102",
+      "ba1050fc9f8d380db493256146b8fe6c134769ad8b2a6d6f76b94c457255067d",
+      "889e0ec255d33897bc1d23e6c1adc965cb7877b592fc8ac5fd11d08d5c0f7480",
+      "3f86c6485272b0fe17301bd7d7f62ffe9f583a50eb8a0467378ee850d56b0540",
+      "ede26b7f254b057c1b2908dbeed6ee85fc72fd71da2cd125eb404fe5d897b86e",
+      "01e2358d032c0c56f4dd83ad41f09ffed24290839559f527118d0cba4efd2dfa",
+      "19845c7d80992707647b48536830e52d8f8aa187bafeca8578aff3fe67114123",
+      "e461f8f02f8f24bcc57e9f3aa7886acd94dafad1d20dc27326f4efe5de17427b",
+      "71e9d4e2b8e59a42ce62e9e28ec91d3ec916822658d86caf7f381569039490b9",
+      "095192dd6074e4e5ecf68d06a5b63edc4e74759eaf0aa13488f5965b88d652a1",
+      "71af2f035c665986ce42bf6dd9d54acb31aa29eb77f6404de107a28b735534ee",
+      "ccd75cd4d325fac238b78fcf30a6ae1263b3f8ce758538322857fc7da8856e62",
+      "88c2b5b9dcb9e6626d12a207e9b293061b2cd6d4993156ab878dd7e72a5dbf4c",
+      "0e3bb509e8c32db8f6631b58b9e3d885d5ab8d9b2ee1ea538ec3c8cb7a82b566",
+      "312ec9444607aff2032ecdab8e65197b8256c9303027abeaa02a510fa40ac6f3",
+      "5321d905cf049f96f5a650d5db6c60363391ac860a2d5986e303d67a3ddca9af",
+      "a051e34ff9da818f28ff4efd113a9a2fa433d316ddf37115e00e289ffe0703b4",
+      "898c0215fb32f2bd53dfcf63451634a5dbc27f21da89ea340e11b1d7b49f071b",
+      "1e68a39e1a66de423da7b536dc7db66d71232ae9306cd8d0a6b3a6c689f0d8b0",
+      "28d50e23a54c629eb8c1e5e1e3381421a7acd23d71c3dabb0699f6b7acd57cc4",
+      "d60074585d52d5ca57f973f02f7cc1b1b08d90a83292d9ddf15d2da29cf9344d",
+      "6f0f6f725fd6b15e6b62a7f02ddb3416aa2e5ed73348b320c4f9b6d208d1609a",
+      "a7c04bddf126df99f0e8289e329fdec9318286a27e972a26e409f106efce0449",
+      "a8c6318afb4de368e70901fa80812273d0019ec5b57b5db48143786839bb5a73",
+      "d1d0681787c193795320cbeb560fd73a79ebc3f45d75434298940d587219ec88",
+      "c7944af07a0a79d0a522b9655eab4216cfbaf9cef905a8bee1b65a67ed286407",
+      "8bb27503a5a3beee4456329a7170d89aeaeb984a8942ebd7432fe3eac67fb0ff",
+      "15afe004ff58cf73f0b0649b5bfc2f8a541715edd97a907e47c613a305cabf78",
+      "3654d8d8a8fd2635b60caf49f333b26060b2e0cf51d90b3660f7674d6ad0bc7d",
+      "34ae25ba60700f7c43c064913fd1f521b92695a3cfb7f46eca6e7f6d013d531b",
+      "e5d4049bce45b092627777656f1b5c01b35978c03b45bcd38a8e547187246edf",
+      "8987baa1108a17d333cf1e2dc93443308047b3d0e2e3c56d4cc905bfefbff801",
+      "eb7bfdba808716680d7dd1748a01e7e6db31516b42c4e64dd4327856b44d8bee",
+      "dcef8435a2fe635180fdc65ec862e083dd20d054913b8fc4d36e08f78ec11905",
+      "c62ce5521c005220d5e5e2252347ab6f8dbbc9dbe3574f3403e5e011e326f1e4",
+      "b642d6c8c9f879c6254e3a376522c60b7e3f91257001051903c6c430d5ad985b",
+      "4977b80e34e8c8b1cc2acca279c9f0e2063b4017e14e85474bd2544df6810941",
+      "5067e2a5705d0e25b8281737092e4e3b715ae86dab1e6b9a897a486091bfb9dd",
+      "d78e7ae6ba21ed4d8bb30d08dd5c2f33f0b205c58b74c91aa1ef9b210ce593f1",
+      "6c3a62fcbfc066ac2cefcab562fdc93c5d0d65a7f6b8968f2ae1a43d2fda363f",
+      "fe5aa00fd11778a623deaca3bf8e53e3fda30d3563be1bb9d61c734d9f8bdbdb",
+      "57923f638bb187fd4e51240f0bdc0a9d14a622172b035830f0654adf4c88c144",
+      "5cba245a819bd3f9ca9d58bf7d8d5f2462d6dcb7a347afd4e0e94c0d63e05cb0",
+      "13e1da83c631c93dd75df65529dae1307d448e227b6f85e0cfecebed1fe4313c",
+      "56947e39dcedf5c9b9f0825d41d8b8ae4ffb42350d2d7f7ebf3b04b6d65b9592",
+      "ca6506b0ec2c7cab6fb920789b6a7451359b212017becab0ba7040d5112c70de",
+      "aa201c92864aa0b29b2c7bdead25effa5a563a26b6a0e3a3bf84fe0a2248dc14",
+      "4da0803deebec3e110f28bc57fe6d4b7fa1ba2c0e381901516a86744c7a53030",
+      "c7f71913167e55e28375c14908de5719e9776d055799833c4de524ecf405405e",
+      "98cb2bf099fecc9cad6da39ac86a7b86a00a6bc8c7b9d86080d449e5f8bd5ff4",
+      "5fc3fb8a82ea848ed72aa161c06fff8c14f2c9f376e75ef639cbe01c90d6ef0e",
+      "b692fdb152eb0b3ef02d41d202d2e394597d78964c82811bf92b05fa13c5b977",
+      "8c7a0ec2b7aa2505d6e30fac3a86f3cced34e395186619a79834cb4ade175d11",
+      "4418252585446b537fe486d93fa9b888460cc7a4a1e39502baff7f0ad0c95b16",
+      "116421586637192914f7c0af8cecd8b4a6cf73940f037044ff9f324da0965f39",
+      "3464d4ab638210835905679c7ca43f9960b1d888f1fba062305d02aa26439b5c",
+      "703bdd3371027863b8b015318fdcb49cb53f43730226d9f11ea012ecfe930051",
+      "db6cd8840151bdd5af42ea7f4d0fc549fa6c6c6aa75e3edb3e49fcbd34ee1538",
+      "bc4e42693dbfd57c3babcccfda40dcc0c3299ad79166618ebe1b4789e74be052",
+      "e48cef1815a5fb636ebf94bc62bfe1e7bd30714143d87979274b9b0e61bfd055",
+      "790451eba35e0091678f568e03364655289997e8c1e0ef46d7a9e51910b1ef67",
+      "926e7c996240e9e5dff7d102d1df05005ab731d4d27c6b83633d932231265e67",
+      "76c239910aa373cebbabacb7bfe819fda8026b2419dabc6f7deae5d3ff3cc1a1",
+      "98bb0c71d151d1e8658d9641497d52cb3d561e2bb8949b6544e1cde0003ae899",
+      "c1fe89ff8138916d704cf0762416fedfcca58695abddb6bcc48f50f45f8be0f8",
+      "32dc4e65bbd00c2f1301b9718591263bec5e402faa5a936a412d330e402ed971",
+      "8e46af5f52bb00d6560c7cbd9cadc0fd05de41928a5993b8f5480bf6559dfa2a",
+      "04b5a3f1b06b54c46e2d628e03a099770dc4773e8d82b0260cb6ef348de5bc9b",
+      "ab8c5c69cfed5e125e588a5c18fdd058c749b338de382b7c02c54f8f97e700b6",
+      "f41d93cda1ed40e091bf349776d079469265a86acae2b1305605063ea2c86195",
+      "03d45bde3e6595df1bb7e7af5f58330e12dd4c145945326ddc089d15a8202bcd",
+      "c41de54efdf232a8c76e0494ac232f80a7e0113d3e0093bc1172f44910b7cda7",
+      "d88e4ceb08c9d6a6b5b0df13dc5fef1676507e746a7ced0aadaea6b93b3e7da9",
+      "182fcda67846fe1ec1045642af3b42e8cbff7bedcf4cfc1aa8b67d5a9f98982a",
+      "648428242e0834ce1d223799859c8f212cd7ff8d3185969e831a18dd690886bb",
+      "b2224a711268989c149412c4d4862f5700567e84fe810f5d800dfa8460bab07f",
+      "a9fe406488542589643878a1ea63f923db9fa25bcaa94e6169868c4139247cc3",
+      "aff5840569bc2442ed2853a25c3080c84dc371b134096d65b553699011bb5d5d",
+      "7fbee3ec09946ac490ae60a95a95d0f5d2efab99e866b6474138db9718658203",
+      "5377b9dca237be278bbf1c71004a9dc2b59829cb92f119ccaad6222c23535a6d",
+      "0d2ac26a09b1a128a6a48d7788cadfb5c634a9cfc73a51bd36a75db67ae9ceea",
+      "7c9ee7b4ed6170eec7796c586ae262cdce9060ffae91bcd773c1bbfd25e9eb43",
+      "b5afee545915ad6fc3c4d7ecae7a7daec33de3a50473d57dfe013cef5529b455",
+      "881951db0bcf7f1b5db14bb2c5acccd431dc605e32c7ae3c8a54609d9e0a08ea",
+      "96d94cbd513e607eaa5ec21b3e43924a9bfefc3d5101a09f65ad79539171cc2b",
+      "6d4050b4e9be543f7cf7694293d37f4e78bb5a4ea3a12531da7654d599b0a3eb",
+      "2a0cdb8c7df4464d9689b083da38913346adf967c3e8ad1fa852c247a3f45d53",
+      "2f7503b8b89648aa53c739e64fd1ee315be6dee4a91d021d25a5513b612af4a9",
+      "1b8963268b370cd258b6132a32f2ec144d473fdbb2637bd75db7d0d5f7a621a8",
+      "55a4ddd690d669e2222efd5b6aba18f072bd444994c903b1806a7a4f13b276f2",
+      "68e4042568663432ee8cdf6cd07961e36117a44477f0aca84d2dcc0ff83743d0",
+      "ef1402ab2ef193fbee745a854657f1846e763c77ab1cd64baaf9beefb291f729",
+      "7485903a73b22961b80f070360c4c594e0e05e9b1cfe92569c7d2a728e2dfd59",
+      "e8a3fc10c836b2fdd94dae6d0f2a9b10acfd5e3f67ee83dfa55b86f0c9327e71",
+      "37535b2f16b6c3bf5d826072318f1ea07465153e1fe67a6d73ae7001765cb543",
+      "c6f96cd59846022110b447f7678e1d9ae25e25df1b23e7b64d50fed55b14f509",
+      "7ae5fa7ec6338d7ae0e02c6823b4019e9814793d33c5a7b86875d7d0cda10460",
+      "5d0f1bc00f411054eb99f0d2f97a5bc7bd10ccfd45c73accdc93924e33a4784c",
+      "19c61fa8a8a9f50aef56f70abe53ba6bec6c1556f35ca5d7c8e0d938ad6161dc",
+      "792dc2f7dd73e2d170ff54de6026b798312363b7424ceac2ebe4aa25bf11133c"
+    ],
+    "webhook_endpoint_id": "89bc1273-6bc1-4b7a-a6f8-a7f2e54b37f3",
+    "reconciliation_run_id": "85ed523c-5a31-4282-8443-0c073ba58ab7",
+    "database_integrity": {
+      "ok": true,
+      "checkedAt": "2026-12-23T03:20:45.631Z",
+      "checks": [
+        {
+          "name": "database_connectivity",
+          "passed": true,
+          "details": {}
+        },
+        {
+          "name": "required_tables",
+          "passed": true,
+          "details": {
+            "missing": []
+          }
+        },
+        {
+          "name": "unique_muxed_allocations",
+          "passed": true,
+          "details": {
+            "duplicates": 0
+          }
+        },
+        {
+          "name": "unique_payment_sources",
+          "passed": true,
+          "details": {
+            "duplicates": 0
+          }
+        },
+        {
+          "name": "one_credit_per_payment",
+          "passed": true,
+          "details": {
+            "duplicates": 0
+          }
+        },
+        {
+          "name": "attributed_payments_have_credit",
+          "passed": true,
+          "details": {
+            "count": 0
+          }
+        },
+        {
+          "name": "unmatched_payments_have_no_credit",
+          "passed": true,
+          "details": {
+            "count": 0
+          }
+        },
+        {
+          "name": "no_credit_for_failed_transactions",
+          "passed": true,
+          "details": {
+            "count": 0
+          }
+        },
+        {
+          "name": "attribution_matches_destination",
+          "passed": true,
+          "details": {
+            "count": 0
+          }
+        },
+        {
+          "name": "customer_credit_totals_match",
+          "passed": true,
+          "details": {
+            "count": 0
+          }
+        },
+        {
+          "name": "id_allocator_not_behind",
+          "passed": true,
+          "details": {
+            "behind": []
+          }
+        }
+      ]
+    },
+    "note": "All transfers in this run were real Stellar testnet transactions observed through the production indexer."
+  }
+}

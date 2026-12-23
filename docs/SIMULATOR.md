@@ -61,20 +61,41 @@ muxflow simulate --customers 100 --report-out docs/evidence/sim-100-local.json
 ### Mode B: Stellar testnet integration
 
 ```bash
-muxflow simulate --network testnet --customers 100 --report-out testnet-report.json
+pnpm --silent cli simulate --network testnet --customers 100 \
+  --report-out docs/evidence/testnet-usdc-100.json
 ```
 
 Requirements:
 
 - `MUXFLOW_TESTNET_SECRET` — a funded Stellar testnet source account secret;
 - `MUXFLOW_TESTNET_RPC_URL` (default `https://soroban-testnet.stellar.org`);
-- `MUXFLOW_TESTNET_ASSET` (`XLM` or `USDC`);
+- `MUXFLOW_TESTNET_ASSET` (`XLM` or `USDC`; `USDC` uses the verified Circle testnet SAC);
+- for USDC, a USDC trustline and positive USDC balance on the source account;
+- enough XLM for Soroban resource fees (observed around 0.5 XLM per SAC transfer on testnet) plus temporary source-account funding;
 - optionally `MUXFLOW_TESTNET_FUND=1` to use friendbot for an unfunded source;
-- optionally `MUXFLOW_TESTNET_BATCH_SIZE` for transfers per transaction.
+- `MUXFLOW_TESTNET_CONCURRENCY` (default `20`, capped at `50`) for the temporary source-account pool;
+- `MUXFLOW_TESTNET_HORIZON_URL` (default `https://horizon-testnet.stellar.org`) as a fallback for account sequence/balance lookups and transaction confirmation;
+- `MUXFLOW_SIM_VERBOSE=0` to silence `[muxflow:testnet]` progress logs.
 
-The simulator checks RPC compatibility, creates customers, submits real testnet transfers to their `W...` destinations, observes them through the real indexer/payment pipeline, and reconciles the result. If the secret is absent, the RPC is unreachable, the source is unfunded, or the asset cannot be verified, the report is `BLOCKED`. It never reports `PASS` without real submitted transfers and verified attribution.
+The simulator checks RPC compatibility, creates customers, funds a bounded pool of temporary source accounts, submits real testnet SAC transfers to the generated `W...` destinations, observes them through the real indexer/payment pipeline, and reconciles the result. Stellar Core permits one Soroban operation per transaction, so each transfer is submitted as its own transaction with its own sequence number. The testnet harness is capped at 100 customers per run for this reason; that is a harness limit, not a protocol limit.
+
+If the secret is absent, the RPC is unreachable, the source is unfunded, the trustline is missing, or the asset cannot be verified, the report is `BLOCKED`. It never reports `PASS` without real submitted transfers and verified attribution.
 
 The default asset is XLM. `MUXFLOW_TESTNET_ASSET=USDC` uses the verified Circle testnet USDC SAC. If USDC cannot be used, the report clearly labels the selected asset and does not claim real USDC compatibility from a synthetic fixture.
+
+The simulator queries live account sequence numbers from RPC with Horizon fallback, because Protocol 30 accounts created on testnet have ledger-derived sequence numbers. RPC calls use bounded timeouts and a resilient IPv4-preferring HTTP transport.
+
+### Live testnet evidence
+
+The verified live runs are recorded in:
+
+| Run | Result | Report |
+| --- | --- | --- |
+| 100-customer Circle testnet USDC | 100/100 attributed, 100 credits, 100 webhooks, 0 mismatches, reconciliation passed | [`evidence/testnet-usdc-100.json`](evidence/testnet-usdc-100.json) |
+| 5-customer Circle testnet USDC | 5/5 attributed, 5 credits, 5 webhooks, 0 mismatches | [`evidence/testnet-usdc-5.json`](evidence/testnet-usdc-5.json) |
+| 1-customer native XLM | 1/1 attributed, 1 credit, 1 webhook, 0 mismatches | [`evidence/testnet-xlm-1.json`](evidence/testnet-xlm-1.json) |
+
+See [`TESTNET_EVIDENCE.md`](TESTNET_EVIDENCE.md) for wallet setup, transaction hashes, ledger ranges, and caveats.
 
 ### Mode C: fault injection
 
@@ -94,7 +115,7 @@ See [`CHAOS_TESTING.md`](CHAOS_TESTING.md) for the full failure-testing matrix.
 
 ## CLI options
 
-The simulator is available through `muxflow simulate` / `muxflow chaos` and directly as `node apps/simulator/dist/cli.js` or `pnpm simulate`.
+The simulator is available through `muxflow simulate` / `muxflow chaos`, `pnpm --silent cli simulate`, or directly as `node apps/simulator/dist/cli.js` / `pnpm simulate`. The direct simulator CLI also loads `.env`.
 
 | Option | Meaning |
 | --- | --- |

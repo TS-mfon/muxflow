@@ -18,6 +18,7 @@ import {
   restoreLogicalBackup,
   verifyDatabaseIntegrity,
 } from "@muxflow/recovery";
+import { StellarRpcClient } from "@muxflow/stellar";
 import {
   envFromProcess,
   openDatabase,
@@ -56,6 +57,10 @@ function printReconciliation(report: ReconciliationReport): void {
       ]),
     );
   }
+}
+
+function redactDatabaseUrl(value: string): string {
+  return value.replace(/(postgres(?:ql)?:\/\/[^:@/]+:)([^@/]+)(@)/i, "$1***$3");
 }
 
 export function registerOperationCommands(program: Command): void {
@@ -488,8 +493,85 @@ export function registerOperationCommands(program: Command): void {
 
   program
     .command("config")
-    .description("Print the validated runtime configuration")
+    .description("Print the validated runtime configuration with secrets redacted")
     .action(() => {
-      printJson(envFromProcess());
+      const env = envFromProcess();
+      printJson({
+        ...env,
+        MUXFLOW_DATABASE_URL: redactDatabaseUrl(env.MUXFLOW_DATABASE_URL),
+        MUXFLOW_API_KEY: env.MUXFLOW_API_KEY ? "<redacted>" : undefined,
+        MUXFLOW_METRICS_TOKEN: env.MUXFLOW_METRICS_TOKEN ? "<redacted>" : undefined,
+        MUXFLOW_ENCRYPTION_KEY: env.MUXFLOW_ENCRYPTION_KEY ? "<redacted>" : undefined,
+      });
+    });
+
+  const asset = program
+    .command("asset")
+    .description("Verify the configured Stellar Asset Contract against live RPC");
+
+  asset
+    .command("verify")
+    .description("Verify the configured asset contract is a live Stellar Asset Contract")
+    .option("--json", "print JSON")
+    .action(async (options: { json?: boolean }) => {
+      const { database, env, runtime } = await openRuntime();
+      try {
+        if (runtime.asset.contractId !== runtime.destinationContractId) {
+          throw new MuxFlowError(
+            "UNSUPPORTED_PAYMENT_PATH",
+            "SAC-only MUXFLOW requires MUXFLOW_DESTINATION_CONTRACT_ID to equal MUXFLOW_ASSET_CONTRACT_ID",
+            {
+              details: {
+                assetContractId: runtime.asset.contractId,
+                destinationContractId: runtime.destinationContractId,
+              },
+            },
+          );
+        }
+        const rpc = new StellarRpcClient({
+          rpcUrl: runtime.network.rpcUrl,
+          expectedPassphrase: runtime.network.passphrase,
+          minimumProtocolVersion: runtime.network.minimumProtocolVersion,
+          requestTimeoutMs: env.MUXFLOW_RPC_TIMEOUT_MS,
+          allowHttp: env.MUXFLOW_RPC_ALLOW_HTTP,
+        });
+        const compatibility = await rpc.verifyCompatibility();
+        const sac = await rpc.verifySacContract(runtime.asset.contractId);
+        if (!sac.isSac) {
+          throw new MuxFlowError(
+            "UNSUPPORTED_PAYMENT_PATH",
+            `contract ${runtime.asset.contractId} is ${sac.executableType}, not a Stellar Asset Contract`,
+            { details: { contractId: runtime.asset.contractId, executableType: sac.executableType } },
+          );
+        }
+        const result = {
+          verified: true,
+          assetCode: runtime.asset.code,
+          assetIssuer: runtime.asset.issuer,
+          assetContractId: runtime.asset.contractId,
+          destinationContractId: runtime.destinationContractId,
+          sep0011Asset: runtime.asset.sep0011Asset,
+          decimals: runtime.asset.decimals,
+          rpcCompatibility: compatibility,
+          contract: sac,
+        };
+        if (options.json) printJson(result);
+        else {
+          printTable(
+            ["check", "value"],
+            [
+              ["asset", `${runtime.asset.code}${runtime.asset.issuer ? `:${runtime.asset.issuer}` : ""}`],
+              ["contract", runtime.asset.contractId],
+              ["destination_contract", runtime.destinationContractId],
+              ["executable", sac.executableType],
+              ["protocol", String(compatibility.protocolVersion)],
+              ["passphrase", compatibility.passphrase],
+              ["status", "verified"],
+            ],
+          );
+        }
+      } finally {
+        await database.close();
+      }
     });
 }

@@ -235,6 +235,42 @@ function assertLocalSimulationReport(report: any, label: string): void {
   assert(report.assertions?.passed > 0, `${label}: no simulator assertions passed`);
 }
 
+function assertTestnetSimulationReport(report: any, label: string): void {
+  assert(report?.status === "PASS", `${label}: status is ${String(report?.status)}`);
+  assert(report.mode === "testnet", `${label}: expected testnet mode`);
+  assert(report.customers?.created === 100, `${label}: expected 100 customers`);
+  assert(report.customers?.unique_ids === 100, `${label}: expected 100 unique IDs`);
+  assert(report.customers?.unique_addresses === 100, `${label}: expected 100 unique addresses`);
+  assert(report.payments?.valid_submitted === 100, `${label}: expected 100 real transfers`);
+  assert(report.payments?.valid_discovered === 100, `${label}: expected 100 discovered payments`);
+  assert(report.payments?.valid_attributed === 100, `${label}: expected 100 attributed payments`);
+  assert(report.payments?.duplicate_credits === 0, `${label}: duplicate credits must be zero`);
+  assert(report.accounting?.expected_credits === 100, `${label}: expected 100 credits`);
+  assert(report.accounting?.actual_credits === 100, `${label}: expected 100 actual credits`);
+  assert(report.accounting?.amount_mismatches === 0, `${label}: amount mismatches must be zero`);
+  assert(
+    report.accounting?.duplicate_ledger_entries === 0,
+    `${label}: duplicate ledger entries must be zero`,
+  );
+  assert(report.reconciliation?.passed === true, `${label}: reconciliation did not pass`);
+  assert(
+    report.reconciliation?.unresolved_issues === 0,
+    `${label}: unresolved reconciliation issues must be zero`,
+  );
+  assert(report.webhooks?.delivered === 100, `${label}: expected 100 webhook deliveries`);
+  assert(report.webhooks?.failed === 0, `${label}: webhook failures must be zero`);
+  assert(report.assertions?.failed === 0, `${label}: simulator assertion failures must be zero`);
+  assert(report.assertions?.passed > 0, `${label}: no simulator assertions passed`);
+  assert(
+    typeof report.extra?.asset_contract_id === "string" && report.extra.asset_contract_id.length > 0,
+    `${label}: verified asset contract id missing`,
+  );
+  assert(
+    Array.isArray(report.extra?.transactions) && report.extra.transactions.length === 100,
+    `${label}: expected 100 submitted transaction hashes`,
+  );
+}
+
 async function listFiles(dir: string): Promise<string[]> {
   const entries = await readdir(dir, { withFileTypes: true });
   const files: string[] = [];
@@ -1182,7 +1218,7 @@ async function main(): Promise<void> {
             `testnet simulation failed: ${testnetCommand.outputTail}`,
           );
           const report = JSON.parse(await readFile(testnetPath, "utf8"));
-          assertLocalSimulationReport(report, "testnet simulation");
+          assertTestnetSimulationReport(report, "testnet simulation");
         },
       );
     } else {

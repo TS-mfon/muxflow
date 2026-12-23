@@ -17,12 +17,15 @@ Unless noted, add `--json` for machine-readable output. A non-zero exit code ind
 | --- | --- |
 | `muxflow migrate [--dir <path>] [--json]` | Apply SQL migrations to `MUXFLOW_DATABASE_URL` |
 | `muxflow bootstrap [--json]` | Create/update the network, asset, and runtime configuration from the environment |
-| `muxflow config` | Print the validated environment configuration as JSON |
+| `muxflow asset verify [--json]` | Verify the configured contract is a live Stellar Asset Contract and the RPC is Protocol 30+ compatible |
+| `muxflow config` | Print the validated environment configuration as JSON with secrets redacted |
 | `muxflow verify [--json]` | Run database integrity invariants |
 | `muxflow test [--full] [--json]` | Run local integrity checks; `--full` runs `pnpm test` |
 | `muxflow up` | Start built API, indexer, and worker processes and forward signals |
 
 `muxflow up` expects `apps/api/dist/server.js`, `apps/indexer/dist/index.js`, and `apps/worker/dist/index.js` to exist (`pnpm build` first). It does not start PostgreSQL or apply migrations.
+
+`muxflow asset verify` fails with `UNSUPPORTED_PAYMENT_PATH` when `MUXFLOW_DESTINATION_CONTRACT_ID` differs from `MUXFLOW_ASSET_CONTRACT_ID` or when the contract executable is not `stellar_asset`. Run it before creating customer destinations.
 
 ## Customers and payments
 

@@ -1,0 +1,24 @@
+{
+  "verified": true,
+  "assetCode": "USDC",
+  "assetIssuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+  "assetContractId": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "destinationContractId": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "sep0011Asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+  "decimals": 7,
+  "rpcCompatibility": {
+    "rpcUrl": "https://soroban-testnet.stellar.org",
+    "status": "healthy",
+    "passphrase": "Test SDF Network ; September 2015",
+    "protocolVersion": 30,
+    "latestLedger": 6389924,
+    "oldestLedger": 6268965,
+    "ledgerRetentionWindow": 120960,
+    "latestLedgerCloseTime": "1797973277"
+  },
+  "contract": {
+    "assetContractId": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "executableType": "contractExecutableStellarAsset",
+    "isSac": true
+  }
+}

@@ -1,13 +1,15 @@
 import { existsSync } from "node:fs";
+import { setDefaultResultOrder } from "node:dns";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  Account,
   Asset,
   BASE_FEE,
   Keypair,
-  SorobanDataBuilder,
+  Operation,
   TransactionBuilder,
-  xdr,
+  type Transaction,
 } from "@stellar/stellar-sdk";
 import type { AssetConfig, CustomerWithDestination } from "@muxflow/core";
 import {
@@ -20,6 +22,7 @@ import { PaymentEngine } from "@muxflow/payment-engine";
 import { ReconciliationEngine } from "@muxflow/reconciliation";
 import { verifyDatabaseIntegrity } from "@muxflow/recovery";
 import {
+  requestBuffer,
   STELLAR_TESTNET_PASSPHRASE,
   StellarRpcClient,
   VERIFIED_TESTNET_ASSETS,
@@ -50,7 +53,43 @@ interface SubmittedTransfer {
   amountStroops: bigint;
   transactionHash: string;
   ledger: number;
+  duplicate: boolean;
 }
+
+interface PlannedTransfer {
+  customer: CustomerWithDestination;
+  amountStroops: bigint;
+}
+
+interface TemporarySource {
+  keypair: Keypair;
+  sequence: string;
+  transfers: PlannedTransfer[];
+  fundingStroops: bigint;
+}
+
+interface HorizonBalance {
+  asset_type: string;
+  asset_code?: string;
+  asset_issuer?: string;
+  balance: string;
+}
+
+interface HorizonAccount {
+  sequence: string;
+  balances: HorizonBalance[];
+}
+
+interface HorizonTransaction {
+  successful: boolean;
+  ledger: number;
+  hash: string;
+}
+
+const TESTNET_HORIZON_URL =
+  process.env.MUXFLOW_TESTNET_HORIZON_URL ?? "https://horizon-testnet.stellar.org";
+
+setDefaultResultOrder("ipv4first");
 
 function resolveMigrationsDir(): string {
   const cwdCandidate = path.resolve(process.cwd(), "migrations");
@@ -61,6 +100,228 @@ function resolveMigrationsDir(): string {
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function logTestnet(message: string): void {
+  if (process.env.MUXFLOW_SIM_VERBOSE === "0") return;
+  process.stderr.write(`[muxflow:testnet] ${message}\n`);
+}
+
+function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error: unknown) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
+function formatRawAmount(amount: bigint, decimals: number): string {
+  if (amount < 0n) throw new Error("cannot format a negative asset amount");
+  if (decimals === 0) return amount.toString();
+  const scale = 10n ** BigInt(decimals);
+  const whole = amount / scale;
+  const fraction = (amount % scale).toString().padStart(decimals, "0");
+  return `${whole}.${fraction}`;
+}
+
+async function withRpcReadRetry<T>(label: string, operation: () => Promise<T>): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    try {
+      return await operation();
+    } catch (error) {
+      lastError = error;
+      if (attempt < 3) await sleep(500 * 2 ** attempt);
+    }
+  }
+  throw new Error(
+    `Stellar RPC ${label} failed after retries: ${
+      lastError instanceof Error ? lastError.message : String(lastError)
+    }`,
+    { cause: lastError },
+  );
+}
+
+async function fetchHorizon<T>(path: string, allowNotFound = false): Promise<T | null> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const response = await requestBuffer({
+        url: `${TESTNET_HORIZON_URL}${path}`,
+        method: "GET",
+        headers: { accept: "application/json" },
+        timeoutMs: 12_000,
+        maxRedirects: 2,
+      });
+      if (response.status === 404 && allowNotFound) return null;
+      if (response.status < 200 || response.status >= 300) {
+        throw new Error(`Horizon HTTP ${response.status}`);
+      }
+      return JSON.parse(response.body.toString("utf8")) as T;
+    } catch (error) {
+      lastError = error;
+      if (attempt < 1) await sleep(500);
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error(String(lastError));
+}
+
+function maxDecimal(left: string, right: string): string {
+  return BigInt(left) >= BigInt(right) ? left : right;
+}
+
+function isPositiveDecimal(value: string): boolean {
+  const [whole = "0", fraction = ""] = value.split(".");
+  return BigInt(whole || "0") > 0n || /[1-9]/.test(fraction);
+}
+
+function isMissingAccountMessage(value: unknown): boolean {
+  const message = value instanceof Error ? value.message : String(value ?? "");
+  return /not found|does not exist|account not found|missing/i.test(message);
+}
+
+async function getTestnetAccount(
+  rpc: StellarRpcClient,
+  publicKey: string,
+): Promise<{ sequence: string; balances: HorizonBalance[] | null }> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const [rpcResult, horizonResult] = await Promise.allSettled([
+      withTimeout(
+        rpc.server.getAccount(publicKey).then((account) => account.sequenceNumber()),
+        10_000,
+        "RPC getAccount",
+      ),
+      withTimeout(
+        fetchHorizon<HorizonAccount>(`/accounts/${encodeURIComponent(publicKey)}`, true),
+        10_000,
+        "Horizon account lookup",
+      ),
+    ]);
+
+    const rpcSequence = rpcResult.status === "fulfilled" ? rpcResult.value : null;
+    const horizonAccount = horizonResult.status === "fulfilled" ? horizonResult.value : null;
+    const horizonSequence = horizonAccount?.sequence ?? null;
+    if (rpcSequence && horizonSequence) {
+      return {
+        sequence: maxDecimal(rpcSequence, horizonSequence),
+        balances: horizonAccount?.balances ?? null,
+      };
+    }
+    if (rpcSequence) return { sequence: rpcSequence, balances: null };
+    if (horizonSequence) {
+      return { sequence: horizonSequence, balances: horizonAccount?.balances ?? null };
+    }
+
+    const horizonMissing =
+      horizonResult.status === "fulfilled" && horizonResult.value === null;
+    // The SDK's getAccount() can report "account not found" for any
+    // getLedgerEntries failure, including transport errors. Only trust a
+    // Horizon 404 as proof that the account is actually absent.
+    if (horizonMissing) {
+      throw new Error(`Account not found: ${publicKey}`);
+    }
+
+    lastError =
+      rpcResult.status === "rejected"
+        ? rpcResult.reason
+        : horizonResult.status === "rejected"
+          ? horizonResult.reason
+          : lastError;
+    if (attempt < 2) await sleep(1_000 * (attempt + 1));
+  }
+  throw lastError instanceof Error ? lastError : new Error(String(lastError));
+}
+
+type TransactionLookupResult =
+  | { status: "SUCCESS" | "FAILED"; ledger: number }
+  | { status: "NOT_FOUND" };
+
+async function getTransactionResult(
+  rpc: StellarRpcClient,
+  hash: string,
+): Promise<TransactionLookupResult> {
+  const rpcLookup = rpc.server
+    .getTransaction(hash)
+    .then((result) => result)
+    .catch(() => null)
+    .then((result) => {
+      if (!result) return { status: "NOT_FOUND" } as const;
+      if (result.status === "SUCCESS" || result.status === "FAILED") {
+        if (typeof result.ledger !== "number") return { status: "NOT_FOUND" } as const;
+        return { status: result.status, ledger: result.ledger } as const;
+      }
+      return { status: "NOT_FOUND" } as const;
+    });
+
+  const boundedRpcLookup = withTimeout(
+    rpcLookup,
+    10_000,
+    "RPC getTransaction",
+  ).catch(() => ({ status: "NOT_FOUND" }) as const);
+
+  const horizonLookup = withTimeout(
+    fetchHorizon<HorizonTransaction>(`/transactions/${encodeURIComponent(hash)}`, true),
+    10_000,
+    "Horizon transaction lookup",
+  )
+    .then((result) => {
+      const transaction = result;
+      if (!transaction) return { status: "NOT_FOUND" } as const;
+      return {
+        status: transaction.successful ? ("SUCCESS" as const) : ("FAILED" as const),
+        ledger: transaction.ledger,
+      };
+    })
+    .catch(() => ({ status: "NOT_FOUND" }) as const);
+
+  return await new Promise((resolve) => {
+    let pending = 2;
+    let settled = false;
+    const settle = (result: TransactionLookupResult) => {
+      if (settled) return;
+      if (result.status !== "NOT_FOUND") {
+        settled = true;
+        resolve(result);
+        return;
+      }
+      pending -= 1;
+      if (pending === 0) {
+        settled = true;
+        resolve({ status: "NOT_FOUND" });
+      }
+    };
+    void boundedRpcLookup.then(settle);
+    void horizonLookup.then(settle);
+  });
+}
+
+async function mapWithConcurrency<T, R>(
+  items: T[],
+  limit: number,
+  fn: (item: T, index: number) => Promise<R>,
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let nextIndex = 0;
+  const workerCount = Math.max(1, Math.min(limit, items.length));
+  const workers = Array.from({ length: workerCount }, async () => {
+    while (true) {
+      const index = nextIndex;
+      nextIndex += 1;
+      if (index >= items.length) return;
+      results[index] = await fn(items[index]!, index);
+    }
+  });
+  await Promise.all(workers);
+  return results;
 }
 
 function selectTestnetAsset(): TestnetAssetSelection {
@@ -84,122 +345,349 @@ function selectTestnetAsset(): TestnetAssetSelection {
   };
 }
 
-function mergeSorobanData(parts: xdr.SorobanTransactionData[]): xdr.SorobanTransactionData {
-  const readOnly = new Map<string, xdr.LedgerKey>();
-  const readWrite = new Map<string, xdr.LedgerKey>();
-  let instructions = 0;
-  let diskReadBytes = 0;
-  let writeBytes = 0;
-  let resourceFee = 0n;
-
-  for (const part of parts) {
-    const resources = part.resources;
-    const footprint = resources.footprint;
-    for (const key of footprint.readOnly) {
-      readOnly.set(key.toXDR("base64"), key);
-    }
-    for (const key of footprint.readWrite) {
-      readWrite.set(key.toXDR("base64"), key);
-    }
-    instructions += resources.instructions;
-    diskReadBytes += resources.diskReadBytes;
-    writeBytes += resources.writeBytes;
-    resourceFee += part.resourceFee;
-  }
-
-  for (const key of readWrite.keys()) readOnly.delete(key);
-
-  return new SorobanDataBuilder()
-    .setFootprint([...readOnly.values()], [...readWrite.values()])
-    .setResources(instructions, diskReadBytes, writeBytes)
-    .setResourceFee(resourceFee)
-    .build();
-}
-
 async function ensureSourceAccount(
   rpc: StellarRpcClient,
   publicKey: string,
   allowFriendbot: boolean,
 ): Promise<void> {
   try {
-    await rpc.server.getAccount(publicKey);
+    await getTestnetAccount(rpc, publicKey);
     return;
-  } catch {
+  } catch (error) {
+    if (!isMissingAccountMessage(error)) {
+      throw new Error(
+        `unable to load testnet source account ${publicKey}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
     if (!allowFriendbot) {
       throw new Error(
         `testnet source account ${publicKey} is not funded and MUXFLOW_TESTNET_FUND is not enabled`,
       );
     }
   }
-  const response = await fetch(`https://friendbot.stellar.org/?addr=${encodeURIComponent(publicKey)}`);
-  if (!response.ok) {
+  const response = await requestBuffer({
+    url: `https://friendbot.stellar.org/?addr=${encodeURIComponent(publicKey)}`,
+    method: "GET",
+    timeoutMs: 20_000,
+    maxRedirects: 2,
+  });
+  if (response.status < 200 || response.status >= 300) {
     throw new Error(`friendbot funding failed with HTTP ${response.status}`);
   }
   for (let attempt = 0; attempt < 15; attempt += 1) {
     await sleep(1_000);
     try {
-      await rpc.server.getAccount(publicKey);
+      await getTestnetAccount(rpc, publicKey);
       return;
-    } catch {
-      // Wait for friendbot's transaction to land.
+    } catch (error) {
+      if (!isMissingAccountMessage(error)) {
+        throw new Error(
+          `unable to verify friendbot-funded source account ${publicKey}: ${
+            error instanceof Error ? error.message : String(error)
+          }`,
+        );
+      }
     }
   }
   throw new Error("funded testnet source account did not become visible in time");
 }
 
-async function submitTransferBatch(input: {
+async function assertSourceAssetBalance(input: {
   rpc: StellarRpcClient;
-  source: Keypair;
+  publicKey: string;
   asset: Asset;
-  transfers: Array<{ customer: CustomerWithDestination; amountStroops: bigint }>;
-}): Promise<Array<{ customer: CustomerWithDestination; amountStroops: bigint; hash: string; ledger: number }>> {
-  const account = await input.rpc.server.getAccount(input.source.publicKey());
-  const builder = new TransactionBuilder(account, {
-    fee: BASE_FEE,
-    networkPassphrase: STELLAR_TESTNET_PASSPHRASE,
-  }).setTimeout(60);
+  assetLabel: string;
+}): Promise<void> {
+  const account = await getTestnetAccount(input.rpc, input.publicKey);
 
-  const sorobanParts: xdr.SorobanTransactionData[] = [];
-  for (const transfer of input.transfers) {
-    builder.addSacTransferOperation(
-      transfer.customer.destination.depositAddress,
-      input.asset,
-      transfer.amountStroops,
+  if (input.asset.isNative()) {
+    if (account.balances) {
+      const nativeBalance = account.balances.find((balance) => balance.asset_type === "native");
+      if (!nativeBalance || !isPositiveDecimal(nativeBalance.balance)) {
+        throw new Error(
+          `testnet source account ${input.publicKey} has no spendable XLM balance`,
+        );
+      }
+      return;
+    }
+    const accountEntry = await withRpcReadRetry("getAccountEntry", () =>
+      input.rpc.server.getAccountEntry(input.publicKey),
     );
-    if (builder.sorobanData) {
-      sorobanParts.push(xdr.SorobanTransactionData.fromXDR(builder.sorobanData.toXDR()));
+    if (accountEntry.balance <= 0n) {
+      throw new Error(
+        `testnet source account ${input.publicKey} has no spendable XLM balance`,
+      );
+    }
+    return;
+  }
+
+  if (account.balances) {
+    const matching = account.balances.find(
+      (balance) =>
+        balance.asset_type !== "native" &&
+        balance.asset_code === input.asset.getCode() &&
+        balance.asset_issuer === input.asset.getIssuer(),
+    );
+    if (!matching) {
+      throw new Error(
+        `testnet source account ${input.publicKey} has no ${input.assetLabel} balance or trustline; add the trustline and fund the account before running a USDC simulation`,
+      );
+    }
+    if (!isPositiveDecimal(matching.balance)) {
+      throw new Error(
+        `testnet source account ${input.publicKey} has zero ${input.assetLabel} balance; acquire the asset before running the simulation`,
+      );
+    }
+    return;
+  }
+
+  const balance = await withRpcReadRetry("getAssetBalance", () =>
+    input.rpc.server.getAssetBalance(
+      input.publicKey,
+      input.asset,
+      STELLAR_TESTNET_PASSPHRASE,
+    ),
+  );
+  if (!balance.balanceEntry) {
+    throw new Error(
+      `testnet source account ${input.publicKey} has no ${input.assetLabel} balance or trustline; add the trustline and fund the account before running a USDC simulation`,
+    );
+  }
+  if (BigInt(balance.balanceEntry.amount) <= 0n) {
+    throw new Error(
+      `testnet source account ${input.publicKey} has zero ${input.assetLabel} balance; acquire the asset before running the simulation`,
+    );
+  }
+}
+
+async function submitSignedTransaction(input: {
+  rpc: StellarRpcClient;
+  transaction: Transaction;
+  label: string;
+}): Promise<{ hash: string; ledger: number; duplicate: boolean }> {
+  const expectedHash = input.transaction.hash().toString();
+  const findExisting = async () => {
+    const existing = await getTransactionResult(input.rpc, expectedHash);
+    return existing.status === "SUCCESS" || existing.status === "FAILED" ? existing : null;
+  };
+  const waitForAmbiguousSuccess = async () => {
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const existing = await findExisting();
+      if (existing?.status === "SUCCESS") {
+        return { hash: expectedHash, ledger: existing.ledger, duplicate: true };
+      }
+      if (existing?.status === "FAILED") {
+        throw new Error(`testnet transaction ${expectedHash} failed while submitting ${input.label}`);
+      }
+      await sleep(1_000);
+    }
+    return null;
+  };
+
+  let sendResult: Awaited<ReturnType<StellarRpcClient["server"]["sendTransaction"]>> | null = null;
+  let lastError: unknown = null;
+  for (let attempt = 0; attempt <= 7; attempt += 1) {
+    try {
+      sendResult = await input.rpc.server.sendTransaction(input.transaction);
+    } catch (error) {
+      lastError = error;
+      const recovered = await waitForAmbiguousSuccess();
+      if (recovered) return recovered;
+      await sleep(Math.min(1_000 * 2 ** attempt, 5_000));
+      continue;
+    }
+
+    if (sendResult.status === "PENDING" || sendResult.status === "DUPLICATE") break;
+    if (sendResult.status === "ERROR") {
+      const recovered = await waitForAmbiguousSuccess();
+      if (recovered) return recovered;
+      throw new Error(
+        `sendTransaction rejected ${input.label}: ${JSON.stringify(
+          sendResult.errorResult ?? sendResult.status,
+        )}`,
+      );
+    }
+    if (sendResult.status === "TRY_AGAIN_LATER") {
+      const recovered = await waitForAmbiguousSuccess();
+      if (recovered) return recovered;
+      await sleep(Math.min(1_000 * 2 ** attempt, 5_000));
     }
   }
-  if (sorobanParts.length === 0) throw new Error("transfer batch is empty");
-  builder.setSorobanData(mergeSorobanData(sorobanParts));
-
-  const transaction = builder.build();
-  transaction.sign(input.source);
-  const sendResult = await input.rpc.server.sendTransaction(transaction);
-  if (sendResult.status === "ERROR") {
+  if (!sendResult || sendResult.status === "TRY_AGAIN_LATER") {
     throw new Error(
-      `sendTransaction rejected the batch: ${JSON.stringify(sendResult.errorResult ?? sendResult.status)}`,
+      `sendTransaction was still throttled for ${input.label} after retries${
+        lastError instanceof Error ? `: ${lastError.message}` : ""
+      }`,
     );
   }
 
   const hash = sendResult.hash;
   const deadline = Date.now() + 90_000;
   while (Date.now() < deadline) {
-    const result = await input.rpc.server.getTransaction(hash);
+    const result = await getTransactionResult(input.rpc, hash);
     if (result.status === "SUCCESS") {
-      return input.transfers.map((transfer) => ({
-        customer: transfer.customer,
-        amountStroops: transfer.amountStroops,
-        hash,
-        ledger: result.ledger,
-      }));
+      return { hash, ledger: result.ledger, duplicate: sendResult.status === "DUPLICATE" };
     }
     if (result.status === "FAILED") {
-      throw new Error(`testnet transfer transaction ${hash} failed`);
+      throw new Error(`testnet transaction ${hash} failed while submitting ${input.label}`);
     }
-    await sleep(1_500);
+    await sleep(1_000);
   }
-  throw new Error(`testnet transfer transaction ${hash} did not confirm within 90s`);
+  throw new Error(`testnet transaction ${hash} did not confirm within 90s (${input.label})`);
+}
+
+async function submitTransfer(input: {
+  rpc: StellarRpcClient;
+  source: TemporarySource;
+  customer: CustomerWithDestination;
+  amountStroops: bigint;
+  asset: Asset;
+}): Promise<SubmittedTransfer> {
+  const account = new Account(input.source.keypair.publicKey(), input.source.sequence);
+  const builder = new TransactionBuilder(account, {
+    fee: BASE_FEE,
+    networkPassphrase: STELLAR_TESTNET_PASSPHRASE,
+  }).setTimeout(120);
+
+  // Stellar Core permits exactly one Soroban operation per transaction
+  // (`validateSorobanOpsConsistency`). Each SAC transfer therefore needs its
+  // own transaction and its own sequence number.
+  builder.addSacTransferOperation(
+    input.customer.destination.depositAddress,
+    input.asset,
+    input.amountStroops,
+  );
+
+  const transaction = builder.build();
+  transaction.sign(input.source.keypair);
+  const result = await submitSignedTransaction({
+    rpc: input.rpc,
+    transaction,
+    label: `SAC transfer to ${input.customer.externalId}`,
+  });
+  return {
+    customerId: input.customer.id,
+    externalId: input.customer.externalId,
+    muxedId: input.customer.destination.muxedId,
+    depositAddress: input.customer.destination.depositAddress,
+    amountStroops: input.amountStroops,
+    transactionHash: result.hash,
+    ledger: result.ledger,
+    duplicate: result.duplicate,
+  };
+}
+
+async function prepareTemporarySources(input: {
+  rpc: StellarRpcClient;
+  main: Keypair;
+  asset: Asset;
+  assetDecimals: number;
+  customers: CustomerWithDestination[];
+  concurrency: number;
+}): Promise<TemporarySource[]> {
+  if (input.customers.length === 0) return [];
+  const sourceCount = Math.max(1, Math.min(input.concurrency, input.customers.length));
+  const sources: TemporarySource[] = Array.from({ length: sourceCount }, () => ({
+    keypair: Keypair.random(),
+    sequence: "",
+    transfers: [],
+    fundingStroops: 0n,
+  }));
+
+  input.customers.forEach((customer, index) => {
+    const source = sources[index % sourceCount]!;
+    const amountStroops = 1_000_000n + BigInt(index);
+    source.transfers.push({ customer, amountStroops });
+    source.fundingStroops += amountStroops;
+  });
+
+  const mainAccount = await getTestnetAccount(input.rpc, input.main.publicKey());
+  const createBuilder = new TransactionBuilder(
+    new Account(input.main.publicKey(), mainAccount.sequence),
+    {
+      fee: BASE_FEE,
+      networkPassphrase: STELLAR_TESTNET_PASSPHRASE,
+    },
+  ).setTimeout(120);
+  for (const source of sources) {
+    // Soroban SAC transfers cost a resource fee in XLM (observed ~0.5 XLM on
+    // testnet) in addition to the account reserve and trustline reserve.
+    const sorobanFeeBufferStroops = 6_500_000n * BigInt(source.transfers.length);
+    const startingBalanceStroops = input.asset.isNative()
+      ? source.fundingStroops + 10_000_000n + sorobanFeeBufferStroops
+      : 15_000_000n + 1_000_000n + sorobanFeeBufferStroops;
+    createBuilder.addOperation(
+      Operation.createAccount({
+        destination: source.keypair.publicKey(),
+        startingBalance: formatRawAmount(startingBalanceStroops, 7),
+      }),
+    );
+  }
+  if (createBuilder.operations.length > 100) {
+    throw new Error(
+      `testnet simulator cannot create ${sources.length} temporary sources in one classic transaction (max 100 operations)`,
+    );
+  }
+  const createTransaction = createBuilder.build();
+  createTransaction.sign(input.main);
+  await submitSignedTransaction({
+    rpc: input.rpc,
+    transaction: createTransaction,
+    label: `create ${sources.length} temporary source accounts`,
+  });
+
+  await mapWithConcurrency(sources, input.concurrency, async (source) => {
+    const account = await getTestnetAccount(input.rpc, source.keypair.publicKey());
+    source.sequence = account.sequence;
+  });
+
+  if (input.asset.isNative()) return sources;
+
+  await mapWithConcurrency(sources, input.concurrency, async (source) => {
+    const account = new Account(source.keypair.publicKey(), source.sequence);
+    const builder = new TransactionBuilder(account, {
+      fee: BASE_FEE,
+      networkPassphrase: STELLAR_TESTNET_PASSPHRASE,
+    }).setTimeout(120);
+    builder.addOperation(Operation.changeTrust({ asset: input.asset }));
+    const transaction = builder.build();
+    transaction.sign(source.keypair);
+    await submitSignedTransaction({
+      rpc: input.rpc,
+      transaction,
+      label: `test asset trustline for temporary source ${source.keypair.publicKey()}`,
+    });
+    source.sequence = (BigInt(source.sequence) + 1n).toString();
+  });
+
+  const fundedMainAccount = await getTestnetAccount(input.rpc, input.main.publicKey());
+  const paymentBuilder = new TransactionBuilder(
+    new Account(input.main.publicKey(), fundedMainAccount.sequence),
+    {
+      fee: BASE_FEE,
+      networkPassphrase: STELLAR_TESTNET_PASSPHRASE,
+    },
+  ).setTimeout(120);
+  for (const source of sources) {
+    paymentBuilder.addOperation(
+      Operation.payment({
+        destination: source.keypair.publicKey(),
+        asset: input.asset,
+        amount: formatRawAmount(source.fundingStroops + 1_000_000n, input.assetDecimals),
+      }),
+    );
+  }
+  const paymentTransaction = paymentBuilder.build();
+  paymentTransaction.sign(input.main);
+  await submitSignedTransaction({
+    rpc: input.rpc,
+    transaction: paymentTransaction,
+    label: `fund ${sources.length} temporary source accounts with test asset`,
+  });
+
+  return sources;
 }
 
 function blockedReport(input: {
@@ -255,6 +743,8 @@ export async function runTestnetSimulation(
       rpcUrl,
       expectedPassphrase: STELLAR_TESTNET_PASSPHRASE,
       minimumProtocolVersion: 30,
+      requestTimeoutMs: Number(process.env.MUXFLOW_RPC_TIMEOUT_MS ?? "15000"),
+      allowHttp: process.env.MUXFLOW_RPC_ALLOW_HTTP === "1" || process.env.MUXFLOW_RPC_ALLOW_HTTP === "true",
     });
   } catch (error) {
     return blockedReport({
@@ -269,6 +759,9 @@ export async function runTestnetSimulation(
   let compatibility: Record<string, unknown> | null = null;
   try {
     compatibility = { ...(await rpc.verifyCompatibility()) };
+    logTestnet(
+      `RPC healthy: protocol ${compatibility.protocolVersion}, latest ledger ${compatibility.latestLedger}`,
+    );
   } catch (error) {
     return blockedReport({
       customerCount,
@@ -318,6 +811,13 @@ export async function runTestnetSimulation(
       source.publicKey(),
       process.env.MUXFLOW_TESTNET_FUND === "1",
     );
+    await assertSourceAssetBalance({
+      rpc,
+      publicKey: source.publicKey(),
+      asset: selection.asset,
+      assetLabel: selection.label,
+    });
+    logTestnet(`source account ready: ${source.publicKey().slice(0, 8)}... (${selection.label})`);
   } catch (error) {
     return blockedReport({
       customerCount,
@@ -355,6 +855,7 @@ export async function runTestnetSimulation(
     const runtime = await bootstrapRuntimeConfig(database, env);
     const registry = new CustomerRegistry({ database, runtime });
     const customers = await createCustomers(registry, customerCount);
+    logTestnet(`created ${customers.length} customers with unique W addresses`);
 
     receiver = await startWebhookReceiver(options.webhookFailures ?? 0);
     const webhookService = new WebhookService({
@@ -369,39 +870,60 @@ export async function runTestnetSimulation(
       eventTypes: ["payment.confirmed"],
     });
 
-    const submitted: SubmittedTransfer[] = [];
-    const configuredBatchSize = Number(process.env.MUXFLOW_TESTNET_BATCH_SIZE ?? "1");
-    const batchSize =
-      Number.isInteger(configuredBatchSize) && configuredBatchSize >= 1
-        ? configuredBatchSize
-        : 1;
-    for (let start = 0; start < customers.length; start += batchSize) {
-      const batch = customers.slice(start, start + batchSize);
-      const transfers = batch.map((customer, offset) => ({
-        customer,
-        amountStroops: 1_000_000n + BigInt(start + offset),
-      }));
-      const results = await submitTransferBatch({
-        rpc,
-        source,
-        asset: selection.asset,
-        transfers,
+    const configuredConcurrency = Number(process.env.MUXFLOW_TESTNET_CONCURRENCY ?? "20");
+    const concurrency =
+      Number.isInteger(configuredConcurrency) && configuredConcurrency >= 1
+        ? Math.min(configuredConcurrency, 50)
+        : 20;
+    if (customers.length > 100) {
+      return blockedReport({
+        customerCount,
+        startedAt,
+        reason:
+          "testnet simulation is limited to 100 customers in this harness because Stellar permits at most 100 classic operations per transaction and one Soroban operation per transaction; use the local simulator for larger allocation tests",
+        compatibility,
+        assetLabel: selection.label,
       });
-      for (const result of results) {
-        submitted.push({
-          customerId: result.customer.id,
-          externalId: result.customer.externalId,
-          muxedId: result.customer.destination.muxedId,
-          depositAddress: result.customer.destination.depositAddress,
-          amountStroops: result.amountStroops,
-          transactionHash: result.hash,
-          ledger: result.ledger,
-        });
-      }
     }
+    logTestnet(
+      `preparing ${Math.min(concurrency, customers.length)} temporary source account(s) with concurrency ${concurrency}`,
+    );
+    const temporarySources = await prepareTemporarySources({
+      rpc,
+      main: source,
+      asset: selection.asset,
+      assetDecimals: selection.config.decimals,
+      customers,
+      concurrency,
+    });
+    logTestnet("temporary source accounts are funded and ready");
+    logTestnet(`submitting ${customerCount} real SAC transfers`);
+    const submitted = (
+      await Promise.all(
+        temporarySources.map(async (temporarySource) => {
+          const results: SubmittedTransfer[] = [];
+          for (const transfer of temporarySource.transfers) {
+            results.push(
+              await submitTransfer({
+                rpc,
+                source: temporarySource,
+                customer: transfer.customer,
+                amountStroops: transfer.amountStroops,
+                asset: selection.asset,
+              }),
+            );
+            temporarySource.sequence = (BigInt(temporarySource.sequence) + 1n).toString();
+          }
+          return results;
+        }),
+      )
+    ).flat();
 
     const firstLedger = Math.min(...submitted.map((transfer) => transfer.ledger));
     const lastLedger = Math.max(...submitted.map((transfer) => transfer.ledger));
+    logTestnet(
+      `confirmed ${submitted.length} transfers in ledgers ${firstLedger}..${lastLedger}`,
+    );
     const startLedger = Math.max(1, firstLedger - 1);
     const startRuntime = await bootstrapRuntimeConfig(database, env, {
       indexerStartLedger: startLedger,
@@ -447,6 +969,7 @@ export async function runTestnetSimulation(
     );
     let attributedCount = 0;
     const indexDeadline = Date.now() + 240_000;
+    let lastIndexLogAt = 0;
     while (Date.now() < indexDeadline) {
       await indexer.pollOnce();
       const result = await database.query<{ count: number }>(
@@ -457,8 +980,13 @@ export async function runTestnetSimulation(
       );
       attributedCount = result.rows[0]?.count ?? 0;
       if (attributedCount >= customerCount) break;
+      if (Date.now() - lastIndexLogAt >= 10_000) {
+        logTestnet(`indexing events: ${attributedCount}/${customerCount} customers attributed`);
+        lastIndexLogAt = Date.now();
+      }
       await sleep(2_000);
     }
+    logTestnet(`indexing complete: ${attributedCount}/${customerCount} customers attributed`);
 
     const deliveryWorker = new WebhookDeliveryWorker({
       database,
@@ -487,6 +1015,9 @@ export async function runTestnetSimulation(
         destinationContractId: startRuntime.destinationContractId,
       },
     }).run({ createdBy: "muxflow-testnet-simulator" });
+    logTestnet(
+      `reconciliation passed=${reconciliationReport.summary.passed} unresolved=${reconciliationReport.summary.issues.unresolved}`,
+    );
 
     const paymentRows = (
       await database.query<{
@@ -612,7 +1143,7 @@ export async function runTestnetSimulation(
         unique_addresses: new Set(customers.map((c) => c.destination.depositAddress)).size,
       },
       payments: {
-        valid_submitted: submitted.length,
+        valid_submitted: submitted.filter((transfer) => !transfer.duplicate).length,
         valid_discovered: paymentRows.length,
         valid_attributed: attributedCount,
         duplicate_events: 0,

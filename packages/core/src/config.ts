@@ -21,6 +21,8 @@ export const envSchema = z.object({
   MUXFLOW_NETWORK: z.string().min(1).default("testnet"),
   MUXFLOW_NETWORK_PASSPHRASE: z.string().min(1),
   MUXFLOW_RPC_URL: z.string().url(),
+  MUXFLOW_RPC_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
+  MUXFLOW_RPC_ALLOW_HTTP: booleanFromString.default(false),
   MUXFLOW_ASSET_CODE: z.string().min(1),
   MUXFLOW_ASSET_ISSUER: optionalNonEmpty,
   MUXFLOW_ASSET_CONTRACT_ID: z.string().min(1),

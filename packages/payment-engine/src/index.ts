@@ -40,7 +40,7 @@ export interface PaymentEngineConfig {
 }
 
 export interface TransactionVerification {
-  status: "SUCCESS" | "FAILED" | "NOT_FOUND";
+  status: "unverified" | "SUCCESS" | "FAILED" | "NOT_FOUND";
   ledger?: number;
   verifiedAt?: string;
 }
@@ -130,12 +130,17 @@ export class PaymentEngine {
     let decodeStatus = decoded.status;
     let rejectionReason: string | null =
       decoded.status === "rejected" || decoded.status === "ignored" ? decoded.reason ?? null : null;
-    let transactionStatus: "SUCCESS" | "FAILED" | "NOT_FOUND" = verification.status;
+    const transactionStatus: "unverified" | "SUCCESS" | "FAILED" | "NOT_FOUND" =
+      verification.status;
 
     if (decoded.status === "accepted" && verification.status !== "SUCCESS") {
       decodeStatus = "rejected";
       rejectionReason =
-        verification.status === "FAILED" ? "FAILED_TRANSACTION" : "TRANSACTION_NOT_FOUND";
+        verification.status === "FAILED"
+          ? "FAILED_TRANSACTION"
+          : verification.status === "unverified"
+            ? "TRANSACTION_UNVERIFIED"
+            : "TRANSACTION_NOT_FOUND";
     }
 
     const rawEvent = {
@@ -198,6 +203,20 @@ export class PaymentEngine {
           payment: null,
           ledgerEntry: null,
           reason: chainEventResult.event.rejection_reason,
+          inserted: false,
+        };
+      }
+
+      if (chainEventResult.event.transaction_status !== "SUCCESS") {
+        return {
+          status: "rejected",
+          chainEventId: chainEventResult.event.id,
+          payment: null,
+          ledgerEntry: null,
+          reason:
+            chainEventResult.event.transaction_status === "FAILED"
+              ? "FAILED_TRANSACTION"
+              : "TRANSACTION_NOT_FOUND",
           inserted: false,
         };
       }

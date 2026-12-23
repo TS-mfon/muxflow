@@ -35,7 +35,7 @@ pnpm test:e2e              # simulator end-to-end and testnet-blocked tests
 
 | Layer | Location | What it proves |
 | --- | --- | --- |
-| Unit | `packages/*/test`, `tests/unit` | Address encoding/decoding, uint64 handling, money arithmetic, state transitions, SAC decoding, webhook signing/backoff, SDK request/error mapping |
+| Unit | `packages/*/test`, `tests/unit` | Address encoding/decoding, uint64 handling, money arithmetic, state transitions, SAC decoding, webhook signing/backoff, SDK request/error mapping, resilient RPC HTTP transport (`packages/stellar/test/http.test.ts`) |
 | Integration | `tests/integration` | PostgreSQL constraints, atomic allocation, idempotency, indexer pagination/checkpoints, attribution/ledger, reconciliation, API auth/validation, webhooks, backup/restore |
 | Adversarial | `tests/adversarial` | Financial invariants I1-I15, forged/malformed addresses, signature forgery/tampering/replay, SSRF, oversized/prototype-polluting payloads, unsafe environment values |
 | Chaos/recovery | `tests/chaos` | Expired lease reclamation, stale heartbeats, checkpoint gaps, non-regressing checkpoints, restart replay, shuffled events, stalled cursors, stale RPC data |
@@ -68,13 +68,33 @@ Each harness uses `MilestoneVerifier` from `scripts/lib/verification.ts` and rec
 ## Simulator and testnet tests
 
 ```bash
-muxflow simulate --customers 100 --report-out docs/evidence/sim-100-local.json
-muxflow chaos --customers 100 --report-out docs/evidence/sim-chaos-100.json
+pnpm --silent cli simulate --customers 100 --report-out docs/evidence/sim-100-local.json
+pnpm --silent cli chaos --scenario all --customers 100 --report-out docs/evidence/sim-chaos-100.json
 ```
 
 The local simulator uses the production decoder, attribution engine, ledger, webhook service/worker, reconciliation engine, and database constraints. Only the event source is replaced with deterministic SAC fixtures. The oracle is implemented independently and checks every customer's exact credited amount, signature validity, payload fields, and database invariants.
 
 Testnet simulation requires `MUXFLOW_TESTNET_SECRET` and a reachable Protocol 30+ RPC. Without them, the report is `BLOCKED`, never `PASS`. The automated test suite includes a test that forces an unreachable RPC and verifies this behavior.
+
+Live testnet verification was completed on 2026-12-22 with real Stellar testnet transactions:
+
+```bash
+MUXFLOW_TESTNET_ASSET=USDC \
+pnpm --silent cli simulate --network testnet --customers 100 \
+  --report-out docs/evidence/testnet-usdc-100.json
+
+MUXFLOW_TESTNET_ASSET=USDC \
+pnpm --silent cli simulate --network testnet --customers 5 \
+  --report-out docs/evidence/testnet-usdc-5.json
+
+MUXFLOW_TESTNET_ASSET=XLM \
+pnpm --silent cli simulate --network testnet --customers 1 \
+  --report-out docs/evidence/testnet-xlm-1.json
+```
+
+The 100-customer USDC run attributed 100/100 real transfers with 100 ledger credits, 100 webhooks, zero mismatches, and a passing reconciliation report. See [`TESTNET_EVIDENCE.md`](TESTNET_EVIDENCE.md) and [`evidence/testnet-usdc-100.json`](evidence/testnet-usdc-100.json).
+
+The test suite also covers the root causes fixed after the initial integration: bounded RPC request timeouts, IPv4 DNS resolution and caching, Protocol 30 ledger-derived account sequence numbers, one Soroban operation per transaction, and a bounded temporary source-account pool for testnet simulation.
 
 ## Test data and isolation
 

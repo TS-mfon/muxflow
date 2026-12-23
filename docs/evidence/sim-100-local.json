@@ -2,10 +2,10 @@
   "scenario": "100-customer-payment-attribution",
   "status": "PASS",
   "mode": "local",
-  "generatedAt": "2026-12-22T01:45:38.981Z",
-  "durationMs": 6312,
+  "generatedAt": "2026-12-23T03:18:57.746Z",
+  "durationMs": 4539,
   "database": {
-    "name": "muxflow_sim_1797903932669_f191504f",
+    "name": "muxflow_sim_1797995933207_29c5549c",
     "kept": false
   },
   "customers": {
@@ -58,7 +58,7 @@
   },
   "extra": {
     "webhook_attempt_failures": 0,
-    "reconciliation_run_id": "ef70d532-ba4a-4b06-8669-b7676dd32da7",
+    "reconciliation_run_id": "d4fe94f5-9731-4595-bd0a-14b9416facf6",
     "reconciliation_summary": {
       "counts": {
         "chainEvents": 340,
@@ -79,7 +79,7 @@
     },
     "database_integrity": {
       "ok": true,
-      "checkedAt": "2026-12-22T01:45:38.973Z",
+      "checkedAt": "2026-12-23T03:18:57.739Z",
       "checks": [
         {
           "name": "database_connectivity",

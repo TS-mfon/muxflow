@@ -27,9 +27,31 @@ All notable changes to MUXFLOW are documented in this file. The format follows K
 - Webhook signing secrets are encrypted at rest with a 32-byte operator-provided key and returned only once at creation.
 - Webhook target validation blocks private, loopback, link-local, metadata, reserved, and credential-bearing URLs by default.
 - Containers run as a non-root user with `no-new-privileges`.
+- `muxflow config` redacts API keys, metrics tokens, encryption keys, and database passwords.
+- Pinned transitive `axios` to `1.21.0` via a pnpm override to resolve GHSA-6746-99mh-37fc.
+
+### Fixed
+
+- Added a resilient IPv4-preferring HTTP transport for Stellar RPC and Horizon with DNS caching, keep-alive agents, bounded timeouts, and bounded retries, fixing hangs and intermittent failures on slow/flaky DNS.
+- Added `MUXFLOW_RPC_TIMEOUT_MS` and `MUXFLOW_RPC_ALLOW_HTTP`; RPC errors now include operation, URL, timeout, attempt count, and cause.
+- Fixed Protocol 30 testnet sequence handling: the simulator queries live RPC/Horizon sequence numbers instead of assuming sequence 0 or 1.
+- Fixed testnet transfer submission to use one Soroban operation per transaction, a bounded temporary source-account pool (`MUXFLOW_TESTNET_CONCURRENCY`), and XLM fee/reserve buffers.
+- Fixed indexer ordering: decode events first, verify only accepted payment transactions (deduplicated by transaction hash), and prevent failed-transaction events from being credited later.
+- Cold-start indexing now begins at the configured `startLedger` or the RPC's `oldestLedger`, avoiding unnecessary full-history scans and false retention gaps.
+- `pnpm migrate` and the direct simulator CLI now load `.env` automatically.
+- Replaced the stale 3-customer testnet evidence file with reproducible 100-customer USDC, 5-customer USDC, and 1-customer XLM reports.
+
+### Verification
+
+- Live Stellar testnet USDC: 100 customers, 100 unique `W...` addresses, 100 real SAC transfers discovered and attributed, 100 ledger credits, 100 webhooks, 0 amount mismatches, 0 duplicate credits, reconciliation passed (`docs/evidence/testnet-usdc-100.json`).
+- Live Stellar testnet USDC: 5/5 attributed (`docs/evidence/testnet-usdc-5.json`).
+- Live Stellar testnet native XLM: 1/1 attributed (`docs/evidence/testnet-xlm-1.json`).
+- Live SAC verification: `isSac: true`, protocol 30 (`docs/evidence/asset-verify.json`).
+- Local deterministic and chaos 100-customer runs: 300/300 valid payments attributed, 30 duplicate replays with 0 duplicate credits, 10 unmatched, 30 invalid rejected, 111 assertions passed (`docs/evidence/sim-100-local.json`, `docs/evidence/sim-chaos-100.json`).
 
 ### Known limitations
 
 - Only verified SAC `transfer` paths are supported; arbitrary Soroban contracts and non-`transfer` SAC events are rejected or ignored.
 - Stellar RPC event retention is bounded. Operators must run the indexer continuously and configure an archive-capable RPC when a durable checkpoint falls outside retained history.
-- Docker runtime verification and live testnet verification depend on external infrastructure and are recorded as `BLOCKED` in the current environment when unavailable.
+- Docker runtime verification depends on external infrastructure and is recorded as `BLOCKED` in the current environment because the Docker daemon socket is inaccessible; Compose syntax validation passes.
+- Live testnet verification is complete for testnet only; mainnet assets and mainnet RPC have not been exercised.

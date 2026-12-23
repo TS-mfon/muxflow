@@ -1,0 +1,150 @@
+{
+  "scenario": "1-customer-testnet-integration",
+  "status": "PASS",
+  "mode": "testnet",
+  "generatedAt": "2026-12-22T21:02:00.319Z",
+  "durationMs": 24835,
+  "database": {
+    "name": "muxflow_sim_1797973302553_0be503a3",
+    "kept": false
+  },
+  "customers": {
+    "created": 1,
+    "unique_ids": 1,
+    "unique_addresses": 1
+  },
+  "payments": {
+    "valid_submitted": 1,
+    "valid_discovered": 1,
+    "valid_attributed": 1,
+    "duplicate_events": 0,
+    "duplicate_credits": 0,
+    "unmatched": 0,
+    "invalid_rejected": 23
+  },
+  "accounting": {
+    "expected_credits": 1,
+    "actual_credits": 1,
+    "amount_mismatches": 0,
+    "duplicate_ledger_entries": 0
+  },
+  "reconciliation": {
+    "passed": true,
+    "unresolved_issues": 0
+  },
+  "webhooks": {
+    "delivered": 1,
+    "failed": 0
+  },
+  "assertions": {
+    "passed": 7,
+    "failed": 0,
+    "failures": []
+  },
+  "extra": {
+    "asset": "XLM native SAC (verified test-only SAC for transfer simulation)",
+    "asset_contract_id": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "rpc_url": "https://soroban-testnet.stellar.org",
+    "rpc_compatibility": {
+      "rpcUrl": "https://soroban-testnet.stellar.org",
+      "status": "healthy",
+      "passphrase": "Test SDF Network ; September 2015",
+      "protocolVersion": 30,
+      "latestLedger": 6389927,
+      "oldestLedger": 6268968,
+      "ledgerRetentionWindow": 120960,
+      "latestLedgerCloseTime": "1797973292"
+    },
+    "transfer_ledgers": {
+      "first": 6389931,
+      "last": 6389931
+    },
+    "transactions": [
+      "779b050109400bbe9ed7353bb19f8cdb7f106b06a33b5702e54d36786d7d669a"
+    ],
+    "webhook_endpoint_id": "9ce0ec49-361c-421f-b055-2950cad96f2e",
+    "reconciliation_run_id": "1fc3d6e4-3b0c-4d90-91b3-d9d598048e75",
+    "database_integrity": {
+      "ok": true,
+      "checkedAt": "2026-12-22T21:02:00.318Z",
+      "checks": [
+        {
+          "name": "database_connectivity",
+          "passed": true,
+          "details": {}
+        },
+        {
+          "name": "required_tables",
+          "passed": true,
+          "details": {
+            "missing": []
+          }
+        },
+        {
+          "name": "unique_muxed_allocations",
+          "passed": true,
+          "details": {
+            "duplicates": 0
+          }
+        },
+        {
+          "name": "unique_payment_sources",
+          "passed": true,
+          "details": {
+            "duplicates": 0
+          }
+        },
+        {
+          "name": "one_credit_per_payment",
+          "passed": true,
+          "details": {
+            "duplicates": 0
+          }
+        },
+        {
+          "name": "attributed_payments_have_credit",
+          "passed": true,
+          "details": {
+            "count": 0
+          }
+        },
+        {
+          "name": "unmatched_payments_have_no_credit",
+          "passed": true,
+          "details": {
+            "count": 0
+          }
+        },
+        {
+          "name": "no_credit_for_failed_transactions",
+          "passed": true,
+          "details": {
+            "count": 0
+          }
+        },
+        {
+          "name": "attribution_matches_destination",
+          "passed": true,
+          "details": {
+            "count": 0
+          }
+        },
+        {
+          "name": "customer_credit_totals_match",
+          "passed": true,
+          "details": {
+            "count": 0
+          }
+        },
+        {
+          "name": "id_allocator_not_behind",
+          "passed": true,
+          "details": {
+            "behind": []
+          }
+        }
+      ]
+    },
+    "note": "All transfers in this run were real Stellar testnet transactions observed through the production indexer."
+  }
+}

@@ -68,7 +68,10 @@
     "vitest": "4.1.12"
   },
   "pnpm": {
-    "onlyBuiltDependencies": ["esbuild"]
+    "onlyBuiltDependencies": ["esbuild"],
+    "overrides": {
+      "axios": "1.21.0"
+    }
   }
 }
 

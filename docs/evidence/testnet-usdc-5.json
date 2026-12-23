@@ -1,30 +1,30 @@
 {
-  "scenario": "3-customer-testnet-integration",
+  "scenario": "5-customer-testnet-integration",
   "status": "PASS",
   "mode": "testnet",
-  "generatedAt": "2026-12-21T12:29:26.224Z",
-  "durationMs": 57971,
+  "generatedAt": "2026-12-22T20:57:40.003Z",
+  "durationMs": 34458,
   "database": {
-    "name": "muxflow_sim_1797856118930_744965a6",
+    "name": "muxflow_sim_1797973033378_52dd9585",
     "kept": false
   },
   "customers": {
-    "created": 3,
-    "unique_ids": 3,
-    "unique_addresses": 3
+    "created": 5,
+    "unique_ids": 5,
+    "unique_addresses": 5
   },
   "payments": {
-    "valid_submitted": 3,
-    "valid_discovered": 3,
-    "valid_attributed": 3,
+    "valid_submitted": 5,
+    "valid_discovered": 5,
+    "valid_attributed": 5,
     "duplicate_events": 0,
     "duplicate_credits": 0,
     "unmatched": 0,
-    "invalid_rejected": 375
+    "invalid_rejected": 12
   },
   "accounting": {
-    "expected_credits": 3,
-    "actual_credits": 3,
+    "expected_credits": 5,
+    "actual_credits": 5,
     "amount_mismatches": 0,
     "duplicate_ledger_entries": 0
   },
@@ -33,7 +33,7 @@
     "unresolved_issues": 0
   },
   "webhooks": {
-    "delivered": 3,
+    "delivered": 5,
     "failed": 0
   },
   "assertions": {
@@ -42,33 +42,35 @@
     "failures": []
   },
   "extra": {
-    "asset": "XLM native SAC (verified test-only SAC for transfer simulation)",
-    "asset_contract_id": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "asset": "USDC Circle testnet SAC",
+    "asset_contract_id": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
     "rpc_url": "https://soroban-testnet.stellar.org",
     "rpc_compatibility": {
       "rpcUrl": "https://soroban-testnet.stellar.org",
       "status": "healthy",
       "passphrase": "Test SDF Network ; September 2015",
       "protocolVersion": 30,
-      "latestLedger": 6366490,
-      "oldestLedger": 6245531,
+      "latestLedger": 6389873,
+      "oldestLedger": 6268914,
       "ledgerRetentionWindow": 120960,
-      "latestLedgerCloseTime": "1797856106"
+      "latestLedgerCloseTime": "1797973022"
     },
     "transfer_ledgers": {
-      "first": 6366493,
-      "last": 6366495
+      "first": 6389879,
+      "last": 6389879
     },
     "transactions": [
-      "ddfa150e4fac9fe187f433e9bebb6e246c35a56f18d6e334a0bcc34266f7c012",
-      "761557099fc8e07ba34cee7d37b19f9873372a96eeb077f9907ab2894cb60022",
-      "136627418d83da7c0d9cd8a02bcd6cda16e75a845595ad8f5e507fee3d23c40c"
+      "65c941d7874cb8e586fa7b55dc096fbff0baedf1cf24b380cd0295fac05f8a43",
+      "29c51a838371b44d4530ba54af86a944da356ef5715ad3f086a394a7547a08bb",
+      "283ed64af07795569d0daae5b0c8c2fcc063f71363c75ea2b4d98ad40a3c4372",
+      "cd93dfa0e84db4dd06f4d40b7b3d2af14aef8ec45f0bd0785956a6e807adb353",
+      "068b2c95e7281303b0a6bec2efa437d52e8335a6081e94139114902e75d2f7d5"
     ],
-    "webhook_endpoint_id": "432e7d0b-de65-4d93-a182-3f78d85567b5",
-    "reconciliation_run_id": "781de63d-8f21-4e25-993a-dc7dcf20c95d",
+    "webhook_endpoint_id": "bbf7a994-6538-461d-829e-ae857f754e73",
+    "reconciliation_run_id": "95b5b93e-d00d-4ff3-90c1-2ebb5849f471",
     "database_integrity": {
       "ok": true,
-      "checkedAt": "2026-12-21T12:29:26.224Z",
+      "checkedAt": "2026-12-22T20:57:40.000Z",
       "checks": [
         {
           "name": "database_connectivity",

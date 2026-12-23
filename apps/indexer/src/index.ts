@@ -62,6 +62,8 @@ async function main(): Promise<void> {
     rpcUrl: runtime.network.rpcUrl,
     expectedPassphrase: runtime.network.passphrase,
     minimumProtocolVersion: runtime.network.minimumProtocolVersion,
+    requestTimeoutMs: env.MUXFLOW_RPC_TIMEOUT_MS,
+    allowHttp: env.MUXFLOW_RPC_ALLOW_HTTP,
   });
   const indexer = new Indexer({
     database,

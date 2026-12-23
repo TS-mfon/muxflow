@@ -13,6 +13,8 @@ Before polling, the indexer calls `StellarRpcClient.verifyCompatibility()`:
 
 The configured network passphrase and protocol version are also stored in the `networks` table. A mismatch fails startup with `RPC_NETWORK_MISMATCH` or `RPC_PROTOCOL_UNSUPPORTED` rather than silently indexing the wrong chain.
 
+RPC calls use a bounded per-request timeout (`MUXFLOW_RPC_TIMEOUT_MS`, default 15 seconds), bounded retries, and a resilient IPv4-preferring HTTP transport with a 60-second DNS cache and keep-alive agents. Plain HTTP RPC is disabled unless `MUXFLOW_RPC_ALLOW_HTTP=true`.
+
 ## Polling loop
 
 Each poll performs the following steps:
@@ -20,14 +22,20 @@ Each poll performs the following steps:
 1. Verify RPC health and refresh `latestLedger` and `oldestLedger`.
 2. Ensure a durable checkpoint row exists for `(tenant, network, asset contract, stream_name = sac-events)`.
 3. Check whether the durable checkpoint is older than the RPC's `oldestLedger`.
-4. Request contract events filtered to the configured asset contract:
+4. Determine the starting position:
+   - with a stored RPC cursor, continue from the cursor;
+   - with no cursor and a committed ledger, start at `last_committed_ledger + 1`;
+   - on a cold start, use the configured `startLedger` if present, otherwise `oldestLedger` (never ledger 1 by default);
+   - if the selected start ledger is below `oldestLedger`, record an explicit gap instead of silently skipping.
+5. Request contract events filtered to the configured asset contract:
    - first page uses `startLedger` (inclusive), or the stored RPC cursor;
    - subsequent pages use the RPC cursor only (a request never mixes `cursor` with `startLedger`/`endLedger`).
-5. Deduplicate and sort events by ledger, transaction index, operation index, and event ID.
-6. Verify each distinct transaction hash with `getTransaction(hash)`. Only `SUCCESS` transactions can produce a confirmed payment.
-7. Pass the events to `PaymentEngine.processBatch()`.
-8. After a page's events have been committed, advance the checkpoint with the page's RPC cursor, last committed ledger, and last committed event ID.
-9. Stop when the RPC returns an empty page or `maxPagesPerPoll` is reached.
+6. Deduplicate and sort events by ledger, transaction index, operation index, and event ID.
+7. Decode every event first. Only events accepted by the SAC decoder have their transaction hash added to the verification set.
+8. Verify each distinct accepted transaction hash once with `getTransaction(hash)` (deduplicated, bounded concurrency). Only `SUCCESS` transactions can produce a confirmed payment. Non-accepted events receive an `unverified` transaction status and can never create a credit.
+9. Pass the decoded event + verification batch to `PaymentEngine.processBatch()`.
+10. After a page's events have been committed, advance the checkpoint with the page's RPC cursor, last committed ledger, and last committed event ID.
+11. Stop when the RPC returns an empty page or `maxPagesPerPoll` is reached.
 
 The RPC cursor is an efficient pagination token, not the recovery record of truth. The durable checkpoint is stored separately in PostgreSQL and is only advanced after the page's payment/ledger transactions commit.
 
@@ -120,6 +128,8 @@ The indexer writes a heartbeat to `worker_heartbeats` on each poll and degraded-
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `MUXFLOW_RPC_URL` | — | Stellar RPC endpoint (operator-controlled or independently selected) |
+| `MUXFLOW_RPC_TIMEOUT_MS` | `15000` | Per-request RPC timeout in milliseconds |
+| `MUXFLOW_RPC_ALLOW_HTTP` | `false` | Allow plain `http://` RPC URLs (local development only) |
 | `MUXFLOW_INDEXER_POLL_INTERVAL_MS` | `2000` | Idle poll interval; failure backoff grows up to 60 seconds |
 | `MUXFLOW_INDEXER_PAGE_LIMIT` | `1000` | Events per RPC page (`1..10000`) |
 | `MUXFLOW_INDEXER_MAX_PAGES_PER_POLL` | `100` | Maximum pages per poll (`1..1000`) |

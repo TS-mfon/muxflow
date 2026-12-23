@@ -35,6 +35,7 @@ interface FakePage {
 class FakeRpcSource implements RpcEventSource {
   pages: FakePage[];
   transactions = new Map<string, RpcTransactionLike>();
+  transactionRequests: string[] = [];
   requests: RpcEventsRequestLike[] = [];
   failCursors = new Set<string>();
   failStartLedgerOnce = false;
@@ -99,6 +100,7 @@ class FakeRpcSource implements RpcEventSource {
   }
 
   async getTransaction(hash: string): Promise<RpcTransactionLike> {
+    this.transactionRequests.push(hash);
     return this.transactions.get(hash) ?? { status: "SUCCESS", ledger: 1000 };
   }
 }
@@ -391,6 +393,47 @@ describe("indexer integration", () => {
       const summary = await indexer.pollOnce();
       expect(summary.processed).toBe(1);
       expect(rpc.requests.length).toBeGreaterThanOrEqual(2);
+    });
+  });
+
+  it("A2.3/A2.4/A2.5 decodes before transaction verification and only verifies accepted payment events", async () => {
+    await withTestDatabase(async (database) => {
+      const { customers, makeIndexer } = await setup(database);
+      const valid = eventFor({
+        customer: customers[0],
+        eventId: "verify-only-valid",
+        ledger: 1001,
+        txHash: "1".repeat(64),
+      });
+      const nonMuxed = eventFor({
+        customer: customers[1],
+        eventId: "verify-only-nonmux",
+        ledger: 1002,
+        muxed: false,
+        txHash: "2".repeat(64),
+      });
+      const malformed = buildMalformedEvent({
+        eventId: "verify-only-malformed",
+        contractId: USDC.contractId,
+        ledger: 1003,
+        ledgerClosedAt: "2026-01-01T00:00:00Z",
+      });
+      malformed.txHash = "3".repeat(64);
+      const rpc = new FakeRpcSource([{ cursor: "c1", events: [nonMuxed, malformed, valid] }]);
+      const summary = await makeIndexer(rpc).pollOnce();
+      expect(summary.processed).toBe(1);
+      expect(rpc.transactionRequests).toEqual(["1".repeat(64)]);
+    });
+  });
+
+  it("A2.11 cold-starts from retained RPC history when no start ledger is configured", async () => {
+    await withTestDatabase(async (database) => {
+      const { makeIndexer } = await setup(database);
+      const rpc = new FakeRpcSource([]);
+      rpc.oldestLedger = 500;
+      rpc.latestLedger = 1000;
+      await makeIndexer(rpc).pollOnce();
+      expect(rpc.requests[0]?.startLedger).toBe(500);
     });
   });
 });

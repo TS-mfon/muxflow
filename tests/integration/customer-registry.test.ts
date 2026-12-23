@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import { MuxFlowError, UINT64_MAX } from "@muxflow/core";
 import { createDatabase } from "@muxflow/database";
 import {
+  assertSacDestinationCompatibility,
   bootstrapRuntimeConfig,
   CustomerRegistry,
 } from "@muxflow/customer-registry";
 import { AddressFactory, decodeMuxedContractAddress } from "@muxflow/address-factory";
+import { VERIFIED_TESTNET_ASSETS } from "@muxflow/stellar";
 import {
   bootstrapTestRuntime,
   createTestCustomers,
@@ -213,6 +215,21 @@ describe("customer registry integration", () => {
         expect(tables.has(required), `missing table ${required}`).toBe(true);
       }
     });
+  });
+
+  it("rejects an asset/destination contract mismatch for the SAC-only path", async () => {
+    expect(() =>
+      assertSacDestinationCompatibility(
+        VERIFIED_TESTNET_ASSETS.USDC!.contractId,
+        VERIFIED_TESTNET_ASSETS.XLM!.contractId,
+      ),
+    ).toThrow(/SAC-only path/);
+    expect(() =>
+      assertSacDestinationCompatibility(
+        VERIFIED_TESTNET_ASSETS.USDC!.contractId,
+        VERIFIED_TESTNET_ASSETS.USDC!.contractId,
+      ),
+    ).not.toThrow();
   });
 
   it("paginates customer listings without duplicates or gaps", async () => {

@@ -34,6 +34,26 @@ export interface BootstrapRuntimeOptions {
   indexerStartLedger?: number | null;
 }
 
+export function assertSacDestinationCompatibility(
+  assetContractId: string,
+  destinationContractId: string,
+): void {
+  if (assetContractId !== destinationContractId) {
+    throw new MuxFlowError(
+      "UNSUPPORTED_PAYMENT_PATH",
+      "MUXFLOW's verified SAC-only path requires MUXFLOW_DESTINATION_CONTRACT_ID to equal MUXFLOW_ASSET_CONTRACT_ID",
+      {
+        details: {
+          assetContractId,
+          destinationContractId,
+          reason:
+            "A Stellar Asset Contract transfer event emits from the asset contract and must target a W address derived from that same contract.",
+        },
+      },
+    );
+  }
+}
+
 export async function bootstrapRuntimeConfig(
   database: Database,
   env: MuxFlowEnv,
@@ -70,6 +90,7 @@ export async function bootstrapRuntimeConfig(
     env.MUXFLOW_DESTINATION_CONTRACT_ID,
     "MUXFLOW_DESTINATION_CONTRACT_ID",
   );
+  assertSacDestinationCompatibility(assetContractId, destinationContractId);
 
   let sep0011Asset: string;
   try {
@@ -146,6 +167,8 @@ export async function loadRuntimeConfig(
       "runtime asset belongs to a different network than the runtime network",
     );
   }
+
+  assertSacDestinationCompatibility(assetRow.contract_id, config.destination_contract_id);
 
   return {
     tenantId,

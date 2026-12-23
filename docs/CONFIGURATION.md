@@ -1,6 +1,6 @@
 # Configuration Reference
 
-MUXFLOW validates environment variables with Zod at process startup. Invalid configuration fails fast with a descriptive error. `.env` is loaded automatically by the API, indexer, worker, and CLI entrypoints; `.env.example` is the documented baseline.
+MUXFLOW validates environment variables with Zod at process startup. Invalid configuration fails fast with a descriptive error. `.env` is loaded automatically by the API, indexer, worker, CLI, migration script, and simulator CLI; `.env.example` is the documented baseline.
 
 ## Core network and asset settings
 
@@ -9,11 +9,13 @@ MUXFLOW validates environment variables with Zod at process startup. Invalid con
 | `MUXFLOW_NETWORK` | No | `testnet` | Network identifier. Known values: `testnet`, `mainnet`, `futurenet`; custom identifiers are allowed. |
 | `MUXFLOW_NETWORK_PASSPHRASE` | Yes | — | Stellar network passphrase. For known networks it must match the canonical passphrase. |
 | `MUXFLOW_RPC_URL` | Yes | — | Stellar RPC endpoint URL. |
+| `MUXFLOW_RPC_TIMEOUT_MS` | No | `15000` | Per-request RPC timeout in milliseconds. Requests use bounded retries and an IPv4-preferring HTTP transport. |
+| `MUXFLOW_RPC_ALLOW_HTTP` | No | `false` | Allow plain `http://` RPC URLs. Keep `false` except for local development RPC nodes. |
 | `MUXFLOW_ASSET_CODE` | Yes | — | Asset code, for example `USDC` or `XLM`. |
 | `MUXFLOW_ASSET_ISSUER` | Conditional | — | Required for non-native assets; omit or empty for XLM. |
 | `MUXFLOW_ASSET_CONTRACT_ID` | Yes | — | Verified Stellar Asset Contract (`C...`) for the configured asset. |
 | `MUXFLOW_ASSET_DECIMALS` | Yes | — | Integer from 0 to 38. Testnet XLM and USDC use 7. |
-| `MUXFLOW_DESTINATION_CONTRACT_ID` | Yes | — | Base contract (`C...`) used to derive `W...` deposit addresses. May equal the asset contract for a test-only deployment or be a separate compatible destination contract. |
+| `MUXFLOW_DESTINATION_CONTRACT_ID` | Yes | — | Base contract (`C...`) used to derive `W...` deposit addresses. For the verified SAC-only path this must equal `MUXFLOW_ASSET_CONTRACT_ID`. Arbitrary Soroban destination contracts are unsupported. |
 
 ## Database
 
@@ -66,8 +68,10 @@ These variables are read by the test/simulator tooling rather than the runtime c
 | `MUXFLOW_TESTNET_SECRET` | — | Funded Stellar testnet account secret for live testnet simulation. Never commit this value. |
 | `MUXFLOW_TESTNET_ASSET` | `XLM` | `XLM` or `USDC` for testnet simulation. `USDC` uses the verified Circle testnet SAC. |
 | `MUXFLOW_TESTNET_RPC_URL` | `https://soroban-testnet.stellar.org` | RPC endpoint for testnet simulation. |
-| `MUXFLOW_TESTNET_BATCH_SIZE` | `1` | Transfers per submitted testnet transaction. |
+| `MUXFLOW_TESTNET_HORIZON_URL` | `https://horizon-testnet.stellar.org` | Horizon endpoint used as a fallback for account sequence/balance lookups and transaction confirmation. |
+| `MUXFLOW_TESTNET_CONCURRENCY` | `20` | Maximum concurrent temporary source accounts/transfers (bounded to 1–50). Each SAC transfer is its own transaction. |
 | `MUXFLOW_TESTNET_FUND` | `false` | Set to `1` to allow friendbot funding of an unfunded testnet source account. |
+| `MUXFLOW_SIM_VERBOSE` | `1` | Set to `0` to silence `[muxflow:testnet]` progress logs. |
 
 ## Docker Compose PostgreSQL settings
 
@@ -84,6 +88,7 @@ The Compose file overrides `MUXFLOW_DATABASE_URL` inside containers to use the `
 
 - Unknown network passphrases for `testnet`, `mainnet`, or `futurenet` are rejected with `WRONG_NETWORK`.
 - Malformed `C...` contract IDs are rejected before any customer address can be allocated.
+- `MUXFLOW_DESTINATION_CONTRACT_ID` must equal `MUXFLOW_ASSET_CONTRACT_ID` for the verified SAC-only payment path; otherwise startup fails with `UNSUPPORTED_PAYMENT_PATH`.
 - Non-native assets without an issuer are rejected.
 - Empty optional strings are treated as unset.
 - Boolean values accept `true/false`, `1/0`, `yes/no`.
@@ -95,6 +100,8 @@ The Compose file overrides `MUXFLOW_DATABASE_URL` inside containers to use the `
 MUXFLOW_NETWORK=testnet
 MUXFLOW_NETWORK_PASSPHRASE=Test SDF Network ; September 2015
 MUXFLOW_RPC_URL=https://soroban-testnet.stellar.org
+MUXFLOW_RPC_TIMEOUT_MS=15000
+MUXFLOW_RPC_ALLOW_HTTP=false
 MUXFLOW_ASSET_CODE=USDC
 MUXFLOW_ASSET_ISSUER=GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5
 MUXFLOW_ASSET_CONTRACT_ID=CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA
@@ -103,5 +110,18 @@ MUXFLOW_DESTINATION_CONTRACT_ID=CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCI
 MUXFLOW_DATABASE_URL=postgres://muxflow:muxflow@127.0.0.1:5432/muxflow
 MUXFLOW_ENCRYPTION_KEY=<64-hex-character-key>
 ```
+
+For live testnet simulation, also set:
+
+```dotenv
+MUXFLOW_TESTNET_SECRET=<funded-testnet-secret>
+MUXFLOW_TESTNET_ASSET=USDC
+MUXFLOW_TESTNET_RPC_URL=https://soroban-testnet.stellar.org
+MUXFLOW_TESTNET_HORIZON_URL=https://horizon-testnet.stellar.org
+MUXFLOW_TESTNET_CONCURRENCY=10
+MUXFLOW_SIM_VERBOSE=1
+```
+
+For USDC, the source account must hold a USDC trustline and a positive USDC balance, plus enough XLM for Soroban resource fees and temporary source-account funding.
 
 For production, verify the mainnet asset contract and destination contract independently. Do not copy testnet IDs into a mainnet configuration.

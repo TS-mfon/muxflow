@@ -325,6 +325,35 @@ describe("payment engine integration", () => {
     });
   });
 
+  it("A2.18 never credits a failed transaction even when the same event is replayed later", async () => {
+    await withTestDatabase(async (database) => {
+      const h = await createHarness(database);
+      const failedTx = validEventFor({
+        customer: h.customerA,
+        amount: 1_000n,
+        eventId: h.eventId("failed-replay"),
+        ledger: h.ledger,
+      });
+      const first = await h.engine.processEvent(failedTx, { status: "FAILED" });
+      expect(first.status).toBe("rejected");
+      expect(first.payment).toBeNull();
+
+      const replay = await h.engine.processEvent(failedTx, { status: "SUCCESS" });
+      expect(replay.status).toBe("rejected");
+      expect(replay.reason).toBe("FAILED_TRANSACTION");
+      expect(replay.payment).toBeNull();
+
+      const payments = await database.query<{ count: number }>(
+        `SELECT count(*)::int AS count FROM payments`,
+      );
+      const ledger = await database.query<{ count: number }>(
+        `SELECT count(*)::int AS count FROM ledger_entries`,
+      );
+      expect(payments.rows[0]?.count).toBe(0);
+      expect(ledger.rows[0]?.count).toBe(0);
+    });
+  });
+
   it("sorts a batch deterministically and paginates payment history", async () => {
     await withTestDatabase(async (database) => {
       const h = await createHarness(database);

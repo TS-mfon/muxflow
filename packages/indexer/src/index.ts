@@ -9,7 +9,11 @@ import {
   type CheckpointRow,
 } from "@muxflow/database";
 import type { RpcEventLike } from "@muxflow/event-decoder";
-import { PaymentEngine, type PaymentEngineConfig } from "@muxflow/payment-engine";
+import {
+  PaymentEngine,
+  type PaymentEngineConfig,
+  type TransactionVerification,
+} from "@muxflow/payment-engine";
 import type {
   RpcEventSource,
   RpcEventsPage,
@@ -262,6 +266,41 @@ export class Indexer {
     return results;
   }
 
+  private async prepareEventBatch(events: RpcEventLike[]): Promise<Array<{
+    event: RpcEventLike;
+    verification: TransactionVerification;
+  }>> {
+    const decodedByKey = new Map<string, ReturnType<PaymentEngine["decoder"]["decode"]>>();
+    const acceptedTransactionHashes = new Set<string>();
+
+    for (const event of events) {
+      const key = `${eventContractId(event)}:${event.id}`;
+      const decoded = this.paymentEngine.decoder.decode(event);
+      decodedByKey.set(key, decoded);
+      if (decoded.status === "accepted") {
+        acceptedTransactionHashes.add(event.txHash);
+      }
+    }
+
+    const verificationByHash =
+      acceptedTransactionHashes.size > 0
+        ? await this.verifyTransactionHashes([...acceptedTransactionHashes])
+        : new Map<string, { status: "SUCCESS" | "FAILED" | "NOT_FOUND"; ledger?: number }>();
+    const verifiedAt = new Date().toISOString();
+
+    return events.map((event) => {
+      const decoded = decodedByKey.get(`${eventContractId(event)}:${event.id}`);
+      const verification: TransactionVerification =
+        decoded?.status === "accepted"
+          ? {
+              ...(verificationByHash.get(event.txHash) ?? { status: "NOT_FOUND" as const }),
+              verifiedAt,
+            }
+          : { status: "unverified", verifiedAt };
+      return { event, verification };
+    });
+  }
+
   private async ensureCheckpointRow(): Promise<CheckpointRow> {
     return ensureCheckpoint(this.database, {
       tenantId: this.config.tenantId,
@@ -324,7 +363,7 @@ export class Indexer {
             1,
             Number(checkpoint.last_committed_ledger) > 0
               ? Number(checkpoint.last_committed_ledger) + 1
-              : this.config.startLedger ?? latestLedger,
+              : this.config.startLedger ?? oldestLedger,
           )
         : undefined;
 
@@ -399,18 +438,8 @@ export class Indexer {
       summary.eventsObserved += events.length;
 
       if (events.length > 0) {
-        const verificationByHash = await this.verifyTransactionHashes(
-          events.map((event) => event.txHash),
-        );
-        const results = await this.paymentEngine.processBatch(
-          events.map((event) => ({
-            event,
-            verification: {
-              ...verificationByHash.get(event.txHash)!,
-              verifiedAt: new Date().toISOString(),
-            },
-          })),
-        );
+        const batch = await this.prepareEventBatch(events);
+        const results = await this.paymentEngine.processBatch(batch);
         for (const result of results) {
           if (result.status === "processed") summary.processed += 1;
           else if (result.status === "duplicate") summary.duplicates += 1;
@@ -500,18 +529,8 @@ export class Indexer {
       );
       summary.eventsObserved += events.length;
       if (events.length > 0) {
-        const verificationByHash = await this.verifyTransactionHashes(
-          events.map((event) => event.txHash),
-        );
-        const results = await this.paymentEngine.processBatch(
-          events.map((event) => ({
-            event,
-            verification: {
-              ...verificationByHash.get(event.txHash)!,
-              verifiedAt: new Date().toISOString(),
-            },
-          })),
-        );
+        const batch = await this.prepareEventBatch(events);
+        const results = await this.paymentEngine.processBatch(batch);
         for (const result of results) {
           if (result.status === "processed") summary.processed += 1;
           else if (result.status === "duplicate") summary.duplicates += 1;

@@ -1,5 +1,6 @@
 import { type Api, Server } from "@stellar/stellar-sdk/rpc";
 import { MuxFlowError } from "@muxflow/core";
+import { createStellarRpcHttpAdapter } from "./http.js";
 
 export interface StellarRpcClientOptions {
   rpcUrl: string;
@@ -7,6 +8,8 @@ export interface StellarRpcClientOptions {
   minimumProtocolVersion?: number;
   maxRetries?: number;
   retryBaseDelayMs?: number;
+  requestTimeoutMs?: number;
+  allowHttp?: boolean;
 }
 
 export interface RpcCompatibility {
@@ -20,6 +23,13 @@ export interface RpcCompatibility {
   latestLedgerCloseTime: string;
 }
 
+export interface SacVerificationResult {
+  assetContractId: string;
+  executableType: string;
+  isSac: boolean;
+  metadata?: Record<string, unknown>;
+}
+
 export class StellarRpcClient {
   readonly server: Server;
   readonly rpcUrl: string;
@@ -27,6 +37,7 @@ export class StellarRpcClient {
   private readonly minimumProtocolVersion: number;
   private readonly maxRetries: number;
   private readonly retryBaseDelayMs: number;
+  private readonly requestTimeoutMs: number;
 
   constructor(options: StellarRpcClientOptions) {
     this.rpcUrl = options.rpcUrl;
@@ -34,7 +45,22 @@ export class StellarRpcClient {
     this.minimumProtocolVersion = options.minimumProtocolVersion ?? 30;
     this.maxRetries = options.maxRetries ?? 3;
     this.retryBaseDelayMs = options.retryBaseDelayMs ?? 250;
-    this.server = new Server(options.rpcUrl);
+    this.requestTimeoutMs = options.requestTimeoutMs ?? 15_000;
+    if (!Number.isInteger(this.requestTimeoutMs) || this.requestTimeoutMs <= 0) {
+      throw new MuxFlowError(
+        "INVALID_CONFIG",
+        "requestTimeoutMs must be a positive integer number of milliseconds",
+        { details: { requestTimeoutMs: options.requestTimeoutMs } },
+      );
+    }
+    const allowHttp = options.allowHttp ?? false;
+    this.server = new Server(options.rpcUrl, {
+      timeout: this.requestTimeoutMs,
+      ...(allowHttp ? { allowHttp: true } : {}),
+    });
+    this.server.httpClient.defaults.adapter = createStellarRpcHttpAdapter(
+      this.requestTimeoutMs,
+    ) as unknown as typeof this.server.httpClient.defaults.adapter;
   }
 
   private async withRetry<T>(operation: () => Promise<T>, label: string): Promise<T> {
@@ -60,9 +86,20 @@ export class StellarRpcClient {
         attempt += 1;
       }
     }
-    throw new MuxFlowError("RPC_UNAVAILABLE", `Stellar RPC ${label} failed after retries`, {
-      cause: lastError,
-    });
+    throw new MuxFlowError(
+      "RPC_UNAVAILABLE",
+      `Stellar RPC ${label} failed after retries against ${this.rpcUrl} (timeout ${this.requestTimeoutMs}ms)`,
+      {
+        cause: lastError,
+        details: {
+          operation: label,
+          rpcUrl: this.rpcUrl,
+          timeoutMs: this.requestTimeoutMs,
+          attempts: this.maxRetries + 1,
+          cause: lastError instanceof Error ? lastError.message : String(lastError),
+        },
+      },
+    );
   }
 
   async getHealth(): Promise<Api.GetHealthResponse> {
@@ -147,6 +184,42 @@ export class StellarRpcClient {
       return { ok: false, status: "FAILED", ledger: result.ledger, transaction: result };
     }
     return { ok: false, status: "NOT_FOUND", transaction: result };
+  }
+
+  async verifySacContract(contractId: string): Promise<SacVerificationResult> {
+    try {
+      const instance = await this.withRetry(
+        () => this.server.getContractInstance(contractId),
+        "getContractInstance",
+      );
+      return {
+        assetContractId: contractId,
+        executableType: instance.executable.type,
+        isSac: instance.executable.type === "contractExecutableStellarAsset",
+      };
+    } catch (error) {
+      if (error instanceof MuxFlowError) throw error;
+      const maybe = error as { code?: number; message?: string };
+      if (maybe.code === 404) {
+        throw new MuxFlowError(
+          "INVALID_ASSET",
+          `contract ${contractId} was not found on the configured Stellar RPC`,
+          { cause: error, details: { contractId } },
+        );
+      }
+      throw new MuxFlowError(
+        "RPC_UNAVAILABLE",
+        `unable to verify Stellar Asset Contract ${contractId} on ${this.rpcUrl}`,
+        {
+          cause: error,
+          details: {
+            contractId,
+            rpcUrl: this.rpcUrl,
+            cause: error instanceof Error ? error.message : String(error),
+          },
+        },
+      );
+    }
   }
 }
 
