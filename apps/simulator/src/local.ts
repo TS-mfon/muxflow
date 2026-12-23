@@ -620,8 +620,8 @@ function evaluateOracle(input: {
 export async function runLocalSimulation(options: SimulationOptions = {}): Promise<SimulationReport> {
   const startedAt = Date.now();
   const customerCount = options.customers ?? 100;
-  if (!Number.isInteger(customerCount) || customerCount < 1 || customerCount > 100_000) {
-    throw new Error("customers must be an integer between 1 and 100000");
+  if (!Number.isInteger(customerCount) || customerCount < 1) {
+    throw new Error("customers must be a positive integer");
   }
   const adminUrl = options.adminDatabaseUrl ?? deriveAdminDatabaseUrl();
   const temporary = options.databaseUrl ? null : await createTemporaryDatabase(adminUrl);
@@ -725,7 +725,8 @@ export async function runLocalSimulation(options: SimulationOptions = {}): Promi
       retryMaxDelayMs: 50,
       jitterRatio: 0,
     });
-    for (let attempt = 0; attempt < 20; attempt += 1) {
+    const maxDeliveryRounds = Math.max(20, Math.ceil((customerCount * 4) / 100) + 20);
+    for (let attempt = 0; attempt < maxDeliveryRounds; attempt += 1) {
       const summary = await deliveryWorker.processBatch();
       if (summary.claimed === 0) break;
       if (summary.delivered === summary.claimed) continue;

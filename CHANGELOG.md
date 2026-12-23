@@ -40,14 +40,17 @@ All notable changes to MUXFLOW are documented in this file. The format follows K
 - Cold-start indexing now begins at the configured `startLedger` or the RPC's `oldestLedger`, avoiding unnecessary full-history scans and false retention gaps.
 - `pnpm migrate` and the direct simulator CLI now load `.env` automatically.
 - Replaced the stale 3-customer testnet evidence file with reproducible 100-customer USDC, 5-customer USDC, and 1-customer XLM reports.
+- Removed artificial customer-count and concurrency caps from the simulator. Testnet source-account creation and funding are batched into classic transactions of at most 100 operations (Stellar's protocol limit), and webhook delivery rounds scale with the customer count instead of stopping at a fixed round count.
 
 ### Verification
 
 - Live Stellar testnet USDC: 100 customers, 100 unique `W...` addresses, 100 real SAC transfers discovered and attributed, 100 ledger credits, 100 webhooks, 0 amount mismatches, 0 duplicate credits, reconciliation passed (`docs/evidence/testnet-usdc-100.json`).
+- Live Stellar testnet USDC: 500 customers, 500 unique `W...` addresses, 500 real SAC transfers discovered and attributed, 500 ledger credits, 500 webhooks, 0 amount mismatches, 0 duplicate credits, reconciliation passed (`docs/evidence/testnet-usdc-500.json`).
 - Live Stellar testnet USDC: 5/5 attributed (`docs/evidence/testnet-usdc-5.json`).
 - Live Stellar testnet native XLM: 1/1 attributed (`docs/evidence/testnet-xlm-1.json`).
 - Live SAC verification: `isSac: true`, protocol 30 (`docs/evidence/asset-verify.json`).
 - Local deterministic and chaos 100-customer runs: 300/300 valid payments attributed, 30 duplicate replays with 0 duplicate credits, 10 unmatched, 30 invalid rejected, 111 assertions passed (`docs/evidence/sim-100-local.json`, `docs/evidence/sim-chaos-100.json`).
+- Local deterministic 1,000-customer run: 3,000/3,000 valid payments attributed, 3,000 webhooks delivered, 0 duplicate credits, 1,011 assertions passed (`docs/evidence/sim-1000-local.json`).
 
 ### Known limitations
 

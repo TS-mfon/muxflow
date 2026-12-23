@@ -77,7 +77,7 @@ Requirements:
 - `MUXFLOW_TESTNET_HORIZON_URL` (default `https://horizon-testnet.stellar.org`) as a fallback for account sequence/balance lookups and transaction confirmation;
 - `MUXFLOW_SIM_VERBOSE=0` to silence `[muxflow:testnet]` progress logs.
 
-The simulator checks RPC compatibility, creates customers, funds a bounded pool of temporary source accounts, submits real testnet SAC transfers to the generated `W...` destinations, observes them through the real indexer/payment pipeline, and reconciles the result. Stellar Core permits one Soroban operation per transaction, so each transfer is submitted as its own transaction with its own sequence number. The testnet harness is capped at 100 customers per run for this reason; that is a harness limit, not a protocol limit.
+The simulator checks RPC compatibility, creates customers, funds a bounded pool of temporary source accounts, submits real testnet SAC transfers to the generated `W...` destinations, observes them through the real indexer/payment pipeline, and reconciles the result. Stellar Core permits one Soroban operation per transaction, so each transfer is submitted as its own transaction with its own sequence number. Temporary source-account creation and asset funding are batched into classic transactions of at most 100 operations, so the testnet harness is not capped at 100 customers. Practical limits are the source wallet's XLM/USDC balance, RPC rate limits, and the bounded source-account pool.
 
 If the secret is absent, the RPC is unreachable, the source is unfunded, the trustline is missing, or the asset cannot be verified, the report is `BLOCKED`. It never reports `PASS` without real submitted transfers and verified attribution.
 
@@ -91,9 +91,11 @@ The verified live runs are recorded in:
 
 | Run | Result | Report |
 | --- | --- | --- |
+| 500-customer Circle testnet USDC | 500/500 attributed, 500 credits, 500 webhooks, 0 mismatches, reconciliation passed | [`evidence/testnet-usdc-500.json`](evidence/testnet-usdc-500.json) |
 | 100-customer Circle testnet USDC | 100/100 attributed, 100 credits, 100 webhooks, 0 mismatches, reconciliation passed | [`evidence/testnet-usdc-100.json`](evidence/testnet-usdc-100.json) |
 | 5-customer Circle testnet USDC | 5/5 attributed, 5 credits, 5 webhooks, 0 mismatches | [`evidence/testnet-usdc-5.json`](evidence/testnet-usdc-5.json) |
 | 1-customer native XLM | 1/1 attributed, 1 credit, 1 webhook, 0 mismatches | [`evidence/testnet-xlm-1.json`](evidence/testnet-xlm-1.json) |
+| 1,000-customer local | 3,000/3,000 valid payments attributed, 3,000 webhooks, 1,011 assertions passed | [`evidence/sim-1000-local.json`](evidence/sim-1000-local.json) |
 
 See [`TESTNET_EVIDENCE.md`](TESTNET_EVIDENCE.md) for wallet setup, transaction hashes, ledger ranges, and caveats.
 
@@ -167,4 +169,4 @@ The exact assertion count is measured at runtime and may grow as checks are adde
 
 ## Scaling note
 
-The 100-customer scenario is a demonstration scale, not an implementation limit. IDs are allocated from the full uint64 range, and the test suite includes a 10,000-customer allocation/round-trip workload and a 10,000-event load workload. The simulator itself guards local runs to 100,000 customers. Larger allocation targets (for example one million or ten million) are engineering scale goals, not claims about tested payment throughput.
+The 100-customer scenario is a demonstration scale, not an implementation limit. IDs are allocated from the full uint64 range, and the test suite includes a 10,000-customer allocation/round-trip workload and a 10,000-event load workload. The simulator has no fixed customer-count cap; customer creation is batched and the testnet harness batches classic source-account transactions in groups of at most 100 operations. Practical limits are database/storage capacity, the source wallet balance, RPC rate limits, and the configured source-account pool. Larger allocation targets (for example one million or ten million) are engineering scale goals, not claims about tested payment throughput.

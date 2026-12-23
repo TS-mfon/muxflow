@@ -324,6 +324,14 @@ async function mapWithConcurrency<T, R>(
   return results;
 }
 
+function chunk<T>(items: T[], size: number): T[][] {
+  const batches: T[][] = [];
+  for (let index = 0; index < items.length; index += size) {
+    batches.push(items.slice(index, index + size));
+  }
+  return batches;
+}
+
 function selectTestnetAsset(): TestnetAssetSelection {
   const requested = (process.env.MUXFLOW_TESTNET_ASSET ?? "XLM").toUpperCase();
   if (requested === "USDC") {
@@ -604,39 +612,38 @@ async function prepareTemporarySources(input: {
   });
 
   const mainAccount = await getTestnetAccount(input.rpc, input.main.publicKey());
-  const createBuilder = new TransactionBuilder(
-    new Account(input.main.publicKey(), mainAccount.sequence),
-    {
-      fee: BASE_FEE,
-      networkPassphrase: STELLAR_TESTNET_PASSPHRASE,
-    },
-  ).setTimeout(120);
-  for (const source of sources) {
-    // Soroban SAC transfers cost a resource fee in XLM (observed ~0.5 XLM on
-    // testnet) in addition to the account reserve and trustline reserve.
-    const sorobanFeeBufferStroops = 6_500_000n * BigInt(source.transfers.length);
-    const startingBalanceStroops = input.asset.isNative()
-      ? source.fundingStroops + 10_000_000n + sorobanFeeBufferStroops
-      : 15_000_000n + 1_000_000n + sorobanFeeBufferStroops;
-    createBuilder.addOperation(
-      Operation.createAccount({
-        destination: source.keypair.publicKey(),
-        startingBalance: formatRawAmount(startingBalanceStroops, 7),
-      }),
-    );
+  let mainSequence = BigInt(mainAccount.sequence);
+  for (const batch of chunk(sources, 100)) {
+    const createBuilder = new TransactionBuilder(
+      new Account(input.main.publicKey(), mainSequence.toString()),
+      {
+        fee: BASE_FEE,
+        networkPassphrase: STELLAR_TESTNET_PASSPHRASE,
+      },
+    ).setTimeout(120);
+    for (const source of batch) {
+      // Soroban SAC transfers cost a resource fee in XLM (observed ~0.5 XLM on
+      // testnet) in addition to the account reserve and trustline reserve.
+      const sorobanFeeBufferStroops = 6_500_000n * BigInt(source.transfers.length);
+      const startingBalanceStroops = input.asset.isNative()
+        ? source.fundingStroops + 10_000_000n + sorobanFeeBufferStroops
+        : 15_000_000n + 1_000_000n + sorobanFeeBufferStroops;
+      createBuilder.addOperation(
+        Operation.createAccount({
+          destination: source.keypair.publicKey(),
+          startingBalance: formatRawAmount(startingBalanceStroops, 7),
+        }),
+      );
+    }
+    const createTransaction = createBuilder.build();
+    createTransaction.sign(input.main);
+    await submitSignedTransaction({
+      rpc: input.rpc,
+      transaction: createTransaction,
+      label: `create ${batch.length} temporary source accounts`,
+    });
+    mainSequence += 1n;
   }
-  if (createBuilder.operations.length > 100) {
-    throw new Error(
-      `testnet simulator cannot create ${sources.length} temporary sources in one classic transaction (max 100 operations)`,
-    );
-  }
-  const createTransaction = createBuilder.build();
-  createTransaction.sign(input.main);
-  await submitSignedTransaction({
-    rpc: input.rpc,
-    transaction: createTransaction,
-    label: `create ${sources.length} temporary source accounts`,
-  });
 
   await mapWithConcurrency(sources, input.concurrency, async (source) => {
     const account = await getTestnetAccount(input.rpc, source.keypair.publicKey());
@@ -663,29 +670,33 @@ async function prepareTemporarySources(input: {
   });
 
   const fundedMainAccount = await getTestnetAccount(input.rpc, input.main.publicKey());
-  const paymentBuilder = new TransactionBuilder(
-    new Account(input.main.publicKey(), fundedMainAccount.sequence),
-    {
-      fee: BASE_FEE,
-      networkPassphrase: STELLAR_TESTNET_PASSPHRASE,
-    },
-  ).setTimeout(120);
-  for (const source of sources) {
-    paymentBuilder.addOperation(
-      Operation.payment({
-        destination: source.keypair.publicKey(),
-        asset: input.asset,
-        amount: formatRawAmount(source.fundingStroops + 1_000_000n, input.assetDecimals),
-      }),
-    );
+  let paymentSequence = BigInt(fundedMainAccount.sequence);
+  for (const batch of chunk(sources, 100)) {
+    const paymentBuilder = new TransactionBuilder(
+      new Account(input.main.publicKey(), paymentSequence.toString()),
+      {
+        fee: BASE_FEE,
+        networkPassphrase: STELLAR_TESTNET_PASSPHRASE,
+      },
+    ).setTimeout(120);
+    for (const source of batch) {
+      paymentBuilder.addOperation(
+        Operation.payment({
+          destination: source.keypair.publicKey(),
+          asset: input.asset,
+          amount: formatRawAmount(source.fundingStroops + 1_000_000n, input.assetDecimals),
+        }),
+      );
+    }
+    const paymentTransaction = paymentBuilder.build();
+    paymentTransaction.sign(input.main);
+    await submitSignedTransaction({
+      rpc: input.rpc,
+      transaction: paymentTransaction,
+      label: `fund ${batch.length} temporary source accounts with test asset`,
+    });
+    paymentSequence += 1n;
   }
-  const paymentTransaction = paymentBuilder.build();
-  paymentTransaction.sign(input.main);
-  await submitSignedTransaction({
-    rpc: input.rpc,
-    transaction: paymentTransaction,
-    label: `fund ${sources.length} temporary source accounts with test asset`,
-  });
 
   return sources;
 }
@@ -873,18 +884,8 @@ export async function runTestnetSimulation(
     const configuredConcurrency = Number(process.env.MUXFLOW_TESTNET_CONCURRENCY ?? "20");
     const concurrency =
       Number.isInteger(configuredConcurrency) && configuredConcurrency >= 1
-        ? Math.min(configuredConcurrency, 50)
+        ? configuredConcurrency
         : 20;
-    if (customers.length > 100) {
-      return blockedReport({
-        customerCount,
-        startedAt,
-        reason:
-          "testnet simulation is limited to 100 customers in this harness because Stellar permits at most 100 classic operations per transaction and one Soroban operation per transaction; use the local simulator for larger allocation tests",
-        compatibility,
-        assetLabel: selection.label,
-      });
-    }
     logTestnet(
       `preparing ${Math.min(concurrency, customers.length)} temporary source account(s) with concurrency ${concurrency}`,
     );
@@ -999,7 +1000,8 @@ export async function runTestnetSimulation(
       retryMaxDelayMs: 500,
       jitterRatio: 0,
     });
-    for (let attempt = 0; attempt < 50; attempt += 1) {
+    const maxDeliveryRounds = Math.max(50, Math.ceil(customerCount / 100) + 50);
+    for (let attempt = 0; attempt < maxDeliveryRounds; attempt += 1) {
       const summary = await deliveryWorker.processBatch();
       if (summary.claimed === 0) break;
       if (summary.delivered === summary.claimed) continue;

@@ -141,6 +141,37 @@ cd93dfa0e84db4dd06f4d40b7b3d2af14aef8ec45f0bd0785956a6e807adb353
 068b2c95e7281303b0a6bec2efa437d52e8335a6081e94139114902e75d2f7d5
 ```
 
+## 500-customer live USDC run — PASS
+
+Report: [`docs/evidence/testnet-usdc-500.json`](evidence/testnet-usdc-500.json)
+
+This is the largest live testnet run. It proves the testnet harness is not capped at 100 customers.
+
+| Metric | Measured |
+| --- | ---: |
+| Customers created | 500 |
+| Unique muxed IDs / `W...` addresses | 500 / 500 |
+| Valid transfers submitted / discovered / attributed | 500 / 500 / 500 |
+| Duplicate events / duplicate credits | 0 / 0 |
+| Unmatched payments | 0 |
+| Ledger credits | 500 |
+| Amount mismatches / duplicate ledger entries | 0 / 0 |
+| Webhooks delivered / failed | 500 / 0 |
+| Reconciliation | PASS (0 unresolved issues) |
+| Transfer ledgers | `6395169`–`6395193` |
+| Duration | ~204 seconds |
+
+First and last transaction hashes:
+
+```text
+dd81e44040922731656ebb0bbff47d66a46fa3783471e3be68786a6da4b9a17b
+bc776c1a00d728fcc100e7c70ea69ad685a32162f0d65d0f43d8cd1c04e1154d
+```
+
+The run used 20 temporary source accounts (25 transfers per source) and 500 separate Soroban SAC transfer transactions. The source wallet balance changed from approximately `94.68 USDC / 9,434.29 XLM` to `42.67 USDC / 9,077.29 XLM` (about 52 USDC and 357 XLM spent on transfer amounts, account reserves, and Soroban fees).
+
+`invalid_rejected: 88` counts unrelated or unsupported SAC events observed in the indexed ledger range, not synthetic malformed inputs.
+
 ## 1-customer live XLM run — PASS
 
 Report: [`docs/evidence/testnet-xlm-1.json`](evidence/testnet-xlm-1.json)
@@ -159,6 +190,7 @@ Transaction hash:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | [`sim-100-local.json`](evidence/sim-100-local.json) | 100 | 300 | 30 | 0 | 10 | 30 | 300 | 300 | 111 passed, 0 failed |
 | [`sim-chaos-100.json`](evidence/sim-chaos-100.json) | 100 | 300 | 30 | 0 | 10 | 30 | 300 | 300 | 111 passed, 0 failed |
+| [`sim-1000-local.json`](evidence/sim-1000-local.json) | 1,000 | 3,000 | 30 | 0 | 10 | 30 | 3,000 | 3,000 | 1,011 passed, 0 failed |
 
 The local scenario submits 370 inputs: 300 valid payments (three per customer), 30 duplicate event replays, 10 unknown muxed IDs, 10 non-muxed transfers, 10 wrong-asset events, and 10 malformed events. The oracle verifies every customer's exact credited amount independently of the attribution code.
 
@@ -207,7 +239,7 @@ The earlier `testnet-simulation-3.json` file was removed because it came from an
 - **No custom Soroban contract is deployed.** MUXFLOW integrates with protocol-native Stellar Asset Contracts. The verified path is SAC `transfer` to `W...` destinations. Do not claim a custom contract deployment.
 - **SAC-only path.** `MUXFLOW_DESTINATION_CONTRACT_ID` must equal `MUXFLOW_ASSET_CONTRACT_ID`. Arbitrary Soroban contracts and non-`transfer` SAC events are unsupported.
 - **Testnet only.** Mainnet assets and mainnet RPC were not exercised by these runs.
-- **One Soroban operation per transaction.** Stellar Core enforces this. The testnet harness is therefore capped at 100 customers per run (a harness limit, not a protocol limit). The local simulator supports larger allocation and event workloads.
+- **One Soroban operation per transaction.** Stellar Core enforces this. Each transfer is submitted as its own transaction. Temporary source-account creation and asset funding are batched into classic transactions of at most 100 operations, so the testnet harness supports larger customer counts; practical limits are the source wallet balance, RPC rate limits, and the bounded source-account pool.
 - **Docker runtime `BLOCKED`.** Docker Compose syntax was validated, but runtime checks could not run in the build environment because the Docker daemon socket was inaccessible (`permission denied`). See [`m5-verification-report.json`](evidence/m5-verification-report.json).
 - **RPC retention.** Live runs used the public testnet RPC. Operators must run the indexer continuously and configure an archive-capable RPC for history beyond the retention window.
 

@@ -79,15 +79,21 @@ MUXFLOW stores the base contract and uint64 ID separately and enforces the proto
 | Protocol 30+ RPC compatibility | PASS | `getNetwork` protocol 30, testnet `latestLedger` / `oldestLedger` recorded in `docs/evidence/asset-verify.json` |
 | Verified testnet USDC SAC | PASS | [docs/evidence/asset-verify.json](docs/evidence/asset-verify.json) |
 | 100-customer live testnet USDC attribution | PASS | [docs/evidence/testnet-usdc-100.json](docs/evidence/testnet-usdc-100.json) |
+| 500-customer live testnet USDC attribution | PASS | [docs/evidence/testnet-usdc-500.json](docs/evidence/testnet-usdc-500.json) |
 | 5-customer live testnet USDC attribution | PASS | [docs/evidence/testnet-usdc-5.json](docs/evidence/testnet-usdc-5.json) |
 | 1-customer live testnet XLM attribution | PASS | [docs/evidence/testnet-xlm-1.json](docs/evidence/testnet-xlm-1.json) |
 | 100-customer deterministic local simulation | PASS | [docs/evidence/sim-100-local.json](docs/evidence/sim-100-local.json) |
+| 1,000-customer deterministic local simulation | PASS | [docs/evidence/sim-1000-local.json](docs/evidence/sim-1000-local.json) |
 | Chaos / duplicate replay / restart recovery | PASS | [docs/evidence/sim-chaos-100.json](docs/evidence/sim-chaos-100.json) |
 | M1–M4 verification harnesses | PASS | `docs/evidence/m1-verification-report.json` … `m4-verification-report.json` |
 | M5 release harness | 25 passed, 0 failed, 2 Docker-blocked, 1 remote CI not tested | [docs/evidence/m5-verification-report.json](docs/evidence/m5-verification-report.json) |
 | Remote GitHub Actions CI | Check the repository Actions tab | `.github/workflows/ci.yml` |
 
 **Live testnet result (100 real USDC transfers):** 100 customers created, 100 unique muxed IDs and `W...` addresses, 100/100 valid transfers discovered and attributed to the exact customer, 100 append-only ledger credits, 100 webhooks delivered, 0 amount mismatches, 0 duplicate ledger entries, 0 duplicate credits, reconciliation passed with 0 unresolved issues. The full transaction list and ledger range are in [docs/evidence/testnet-usdc-100.json](docs/evidence/testnet-usdc-100.json) and summarized in [docs/TESTNET_EVIDENCE.md](docs/TESTNET_EVIDENCE.md).
+
+**Largest live testnet result (500 real USDC transfers):** 500 customers created, 500 unique muxed IDs and `W...` addresses, 500/500 transfers submitted, discovered, and attributed to the exact customer, 500 ledger credits, 500 webhooks delivered, 0 amount mismatches, 0 duplicate credits, reconciliation passed. The 500 transactions landed in ledgers `6395169`–`6395193`. See [docs/evidence/testnet-usdc-500.json](docs/evidence/testnet-usdc-500.json).
+
+**Scale:** there is no hardcoded customer-count cap. The testnet harness batches temporary source-account creation/funding at Stellar's protocol limit of 100 operations per classic transaction, and the local simulator handles 1,000 customers / 3,000 valid payments with 1,011 passing assertions. The M1 harness independently verifies 10,000 unique allocations.
 
 **Docker note:** `docker compose --env-file .env.example config -q` passes. Runtime Docker checks (`docker version`, Compose build/up, container restart persistence) are recorded as `BLOCKED` in this environment because the Docker daemon is not accessible. Do not treat the Compose file as runtime-verified until you run it on a host with Docker access.
 

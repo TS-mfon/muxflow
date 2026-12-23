@@ -1,0 +1,162 @@
+{
+  "scenario": "1000-customer-payment-attribution",
+  "status": "PASS",
+  "mode": "local",
+  "generatedAt": "2026-12-23T04:27:49.633Z",
+  "durationMs": 53084,
+  "database": {
+    "name": "muxflow_sim_1798000016550_f69cda38",
+    "kept": false
+  },
+  "customers": {
+    "created": 1000,
+    "unique_ids": 1000,
+    "unique_addresses": 1000
+  },
+  "payments": {
+    "valid_submitted": 3000,
+    "valid_discovered": 3000,
+    "valid_attributed": 3000,
+    "duplicate_events": 30,
+    "duplicate_credits": 0,
+    "unmatched": 10,
+    "invalid_rejected": 30
+  },
+  "accounting": {
+    "expected_credits": 3000,
+    "actual_credits": 3000,
+    "amount_mismatches": 0,
+    "duplicate_ledger_entries": 0
+  },
+  "reconciliation": {
+    "passed": true,
+    "unresolved_issues": 0
+  },
+  "webhooks": {
+    "delivered": 3000,
+    "failed": 0
+  },
+  "assertions": {
+    "passed": 1011,
+    "failed": 0,
+    "failures": []
+  },
+  "input_totals": {
+    "customers": 1000,
+    "valid": 3000,
+    "duplicates": 30,
+    "unknown": 10,
+    "nonMuxed": 10,
+    "wrongAsset": 10,
+    "malformed": 10,
+    "totalInputs": 3070
+  },
+  "webhook_validation": {
+    "receiver_received": 3000,
+    "valid_signatures": 3000,
+    "payload_mismatches": 0
+  },
+  "extra": {
+    "webhook_attempt_failures": 0,
+    "reconciliation_run_id": "a5381b0b-6703-423d-972c-450cd7405d4a",
+    "reconciliation_summary": {
+      "counts": {
+        "chainEvents": 3040,
+        "payments": 3010,
+        "ledgerEntries": 3000,
+        "webhookOutbox": 3000
+      },
+      "issues": {
+        "total": 40,
+        "info": 40,
+        "warning": 0,
+        "critical": 0,
+        "unresolved": 0
+      },
+      "unmatchedPayments": 10,
+      "rejectedEvents": 30,
+      "passed": true
+    },
+    "database_integrity": {
+      "ok": true,
+      "checkedAt": "2026-12-23T04:27:49.478Z",
+      "checks": [
+        {
+          "name": "database_connectivity",
+          "passed": true,
+          "details": {}
+        },
+        {
+          "name": "required_tables",
+          "passed": true,
+          "details": {
+            "missing": []
+          }
+        },
+        {
+          "name": "unique_muxed_allocations",
+          "passed": true,
+          "details": {
+            "duplicates": 0
+          }
+        },
+        {
+          "name": "unique_payment_sources",
+          "passed": true,
+          "details": {
+            "duplicates": 0
+          }
+        },
+        {
+          "name": "one_credit_per_payment",
+          "passed": true,
+          "details": {
+            "duplicates": 0
+          }
+        },
+        {
+          "name": "attributed_payments_have_credit",
+          "passed": true,
+          "details": {
+            "count": 0
+          }
+        },
+        {
+          "name": "unmatched_payments_have_no_credit",
+          "passed": true,
+          "details": {
+            "count": 0
+          }
+        },
+        {
+          "name": "no_credit_for_failed_transactions",
+          "passed": true,
+          "details": {
+            "count": 0
+          }
+        },
+        {
+          "name": "attribution_matches_destination",
+          "passed": true,
+          "details": {
+            "count": 0
+          }
+        },
+        {
+          "name": "customer_credit_totals_match",
+          "passed": true,
+          "details": {
+            "count": 0
+          }
+        },
+        {
+          "name": "id_allocator_not_behind",
+          "passed": true,
+          "details": {
+            "behind": []
+          }
+        }
+      ]
+    }
+  }
+}
