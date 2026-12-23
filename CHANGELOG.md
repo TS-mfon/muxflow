@@ -41,6 +41,7 @@ All notable changes to MUXFLOW are documented in this file. The format follows K
 - `pnpm migrate` and the direct simulator CLI now load `.env` automatically.
 - Replaced the stale 3-customer testnet evidence file with reproducible 100-customer USDC, 5-customer USDC, and 1-customer XLM reports.
 - Removed artificial customer-count and concurrency caps from the simulator. Testnet source-account creation and funding are batched into classic transactions of at most 100 operations (Stellar's protocol limit), and webhook delivery rounds scale with the customer count instead of stopping at a fixed round count.
+- Fixed `muxflow customer decode --json` crashing on BigInt values; JSON output now serializes muxed IDs as decimal strings.
 
 ### Verification
 
@@ -51,6 +52,7 @@ All notable changes to MUXFLOW are documented in this file. The format follows K
 - Live SAC verification: `isSac: true`, protocol 30 (`docs/evidence/asset-verify.json`).
 - Local deterministic and chaos 100-customer runs: 300/300 valid payments attributed, 30 duplicate replays with 0 duplicate credits, 10 unmatched, 30 invalid rejected, 111 assertions passed (`docs/evidence/sim-100-local.json`, `docs/evidence/sim-chaos-100.json`).
 - Local deterministic 1,000-customer run: 3,000/3,000 valid payments attributed, 3,000 webhooks delivered, 0 duplicate credits, 1,011 assertions passed (`docs/evidence/sim-1000-local.json`).
+- Real funded-wallet run: 20 independent testnet wallets funded via friendbot, USDC trustlines added, XLM swapped to USDC, and 47 real transactions submitted; 45/45 valid deposits attributed, 1 max-uint64 unmatched, 1 non-muxed ignored, 45 signed webhooks, 455 verification checks passed, backup/restore verified (`docs/evidence/real-wallets-20261223.json`).
 
 ### Known limitations
 

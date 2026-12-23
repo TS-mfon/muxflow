@@ -80,6 +80,7 @@ MUXFLOW stores the base contract and uint64 ID separately and enforces the proto
 | Verified testnet USDC SAC | PASS | [docs/evidence/asset-verify.json](docs/evidence/asset-verify.json) |
 | 100-customer live testnet USDC attribution | PASS | [docs/evidence/testnet-usdc-100.json](docs/evidence/testnet-usdc-100.json) |
 | 500-customer live testnet USDC attribution | PASS | [docs/evidence/testnet-usdc-500.json](docs/evidence/testnet-usdc-500.json) |
+| 20 real funded wallets / 47 live testnet deposits | PASS | [docs/evidence/real-wallets-20261223.json](docs/evidence/real-wallets-20261223.json) |
 | 5-customer live testnet USDC attribution | PASS | [docs/evidence/testnet-usdc-5.json](docs/evidence/testnet-usdc-5.json) |
 | 1-customer live testnet XLM attribution | PASS | [docs/evidence/testnet-xlm-1.json](docs/evidence/testnet-xlm-1.json) |
 | 100-customer deterministic local simulation | PASS | [docs/evidence/sim-100-local.json](docs/evidence/sim-100-local.json) |
@@ -92,6 +93,8 @@ MUXFLOW stores the base contract and uint64 ID separately and enforces the proto
 **Live testnet result (100 real USDC transfers):** 100 customers created, 100 unique muxed IDs and `W...` addresses, 100/100 valid transfers discovered and attributed to the exact customer, 100 append-only ledger credits, 100 webhooks delivered, 0 amount mismatches, 0 duplicate ledger entries, 0 duplicate credits, reconciliation passed with 0 unresolved issues. The full transaction list and ledger range are in [docs/evidence/testnet-usdc-100.json](docs/evidence/testnet-usdc-100.json) and summarized in [docs/TESTNET_EVIDENCE.md](docs/TESTNET_EVIDENCE.md).
 
 **Largest live testnet result (500 real USDC transfers):** 500 customers created, 500 unique muxed IDs and `W...` addresses, 500/500 transfers submitted, discovered, and attributed to the exact customer, 500 ledger credits, 500 webhooks delivered, 0 amount mismatches, 0 duplicate credits, reconciliation passed. The 500 transactions landed in ledgers `6395169`–`6395193`. See [docs/evidence/testnet-usdc-500.json](docs/evidence/testnet-usdc-500.json).
+
+**Real funded-wallet run (20 wallets, 47 transactions):** 20 independent Stellar testnet wallets were created, funded via friendbot with 10,000 XLM each, given USDC trustlines, and swapped 5 XLM → ~10.55 USDC each. They submitted 47 real transactions: 45 valid customer deposits (20 × 1 USDC, 20 × 0.25 USDC, 5 × 0.1234567 USDC), 1 deposit to an unallocated max-uint64 `W...` address (unmatched, no credit), and 1 non-muxed transfer (ignored). MUXFLOW attributed 45/45 valid deposits, posted 45 ledger credits totaling `25.6172835 USDC`, delivered 45 HMAC-signed webhooks, reconciled with 0 unresolved issues, and passed 455 verification checks. All wallet, customer, and transaction hashes are in [docs/evidence/real-wallets-20261223.json](docs/evidence/real-wallets-20261223.json).
 
 **Scale:** there is no hardcoded customer-count cap. The testnet harness batches temporary source-account creation/funding at Stellar's protocol limit of 100 operations per classic transaction, and the local simulator handles 1,000 customers / 3,000 valid payments with 1,011 passing assertions. The M1 harness independently verifies 10,000 unique allocations.
 

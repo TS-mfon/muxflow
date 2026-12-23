@@ -172,6 +172,52 @@ The run used 20 temporary source accounts (25 transfers per source) and 500 sepa
 
 `invalid_rejected: 88` counts unrelated or unsupported SAC events observed in the indexed ledger range, not synthetic malformed inputs.
 
+## Real funded-wallet deposit run (20 wallets, 47 transactions) — PASS
+
+Report: [`docs/evidence/real-wallets-20261223.json`](evidence/real-wallets-20261223.json)
+
+Unlike the simulator-driven runs above, this run used 20 independent Stellar testnet wallets created with `Keypair.random()`. Each wallet was funded through friendbot with 10,000 XLM, given a USDC trustline, and swapped 5 XLM to ~10.55 USDC before depositing.
+
+| Metric | Measured |
+| --- | ---: |
+| Independent wallets created and funded | 20 |
+| Wallet trustline + XLM→USDC swap transactions | 40 |
+| MUXFLOW customers created (muxed IDs `0`–`19`) | 20 |
+| Unique `W...` deposit addresses | 20 |
+| Real deposit transactions submitted | 47 |
+| Valid customer deposits attributed | 45 |
+| Unmatched max-uint64 deposit (no credit) | 1 |
+| Non-muxed transfer ignored | 1 |
+| Ledger credits | 45 |
+| Total credited | `25.6172835 USDC` (`256172835` raw units) |
+| Amount mismatches / duplicate credits | 0 / 0 |
+| HMAC-signed webhooks delivered | 45 / 45 valid signatures |
+| Reconciliation | PASS (0 unresolved issues) |
+| Verification checks | 455 passed, 0 failed |
+| Backup/restore | checksum verified; 20 tables, 566 rows restored |
+
+Deposit mix:
+
+- 20 × `1.0000000 USDC` primary deposits, one from each wallet to its customer.
+- 20 × `0.2500000 USDC` secondary deposits, proving multiple payments per customer.
+- 5 × `0.1234567 USDC` varied-amount deposits, proving exact integer accounting.
+- 1 × `0.5000000 USDC` to a `W...` address with muxed ID `18446744073709551615` (uint64 max), which remained unmatched with no ledger credit.
+- 1 × `0.5000000 USDC` non-muxed transfer to a `G...` address, which was ignored and created no payment.
+
+The 47 deposit transactions landed in ledgers **`6395483`–`6395492`**. All 47 transaction hashes, 20 wallet public keys, 40 wallet setup transaction hashes, customer IDs, muxed IDs, and deposit addresses are recorded in [`evidence/real-wallets-20261223.json`](evidence/real-wallets-20261223.json). No wallet secret keys or webhook signing secrets are included.
+
+Feature checks exercised by this run:
+
+- customer creation, idempotent retry, pagination, detail, and deposit-address endpoints;
+- W-address decode round-trip for every customer and the uint64 maximum;
+- per-customer payment history and exact amount totals;
+- payment detail and unmatched-payment filtering;
+- HMAC-SHA256 webhook delivery and constant-time signature verification;
+- read-only vs read-write API key permissions;
+- reconciliation run/latest/issues;
+- customer archive with permanent ID reservation (next customer received muxed ID `20`);
+- database integrity verification and checksummed backup/restore.
+
 ## 1-customer live XLM run — PASS
 
 Report: [`docs/evidence/testnet-xlm-1.json`](evidence/testnet-xlm-1.json)

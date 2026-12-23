@@ -104,7 +104,13 @@ export function reconciliationEngineFromRuntime(
 }
 
 export function printJson(value: unknown): void {
-  process.stdout.write(`${JSON.stringify(value, null, 2)}\n`);
+  process.stdout.write(
+    `${JSON.stringify(
+      value,
+      (_key, item) => (typeof item === "bigint" ? item.toString() : item),
+      2,
+    )}\n`,
+  );
 }
 
 export function printTable(headers: string[], rows: Array<Array<string | number | null>>): void {
