@@ -47,7 +47,8 @@ curl -H "Authorization: Bearer $MUXFLOW_API_KEY" \
 | Payment amount differs from decoded event amount or ledger amount | `amount_mismatch` | `critical` | Financial inconsistency |
 | Customer payment total differs from ledger credit total | `missing_ledger_entry` | `critical` | Aggregate accounting mismatch |
 | Valid payment has an unknown muxed ID | `unmatched_payment` | `info` | Investigate; no customer credit is allowed |
-| Event was rejected or ignored by the decoder | `rejected_transfer` | `info` | Recorded for auditability |
+| Historical rejected/ignored events exist | `rejected_transfer_summary` | `info` | One bounded issue with totals by rejection reason; prevents unbounded issue-row growth |
+| Event was rejected or ignored by the decoder | `rejected_transfer` | `info` | Reserved for per-event audit detail; normal runs aggregate into `rejected_transfer_summary` |
 | Attributed payment's webhook was not delivered | `webhook_not_delivered` | `warning` | Delivery retry/investigation needed; financial status is unchanged |
 | Durable checkpoint is older than RPC retained history | `checkpoint_gap` | `critical` | History is unrecoverable from the configured RPC |
 | `last_seen_ledger - last_committed_ledger` exceeds threshold | `indexer_lag` | `warning` | Indexer is not keeping up |

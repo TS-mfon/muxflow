@@ -64,12 +64,10 @@ interface OrphanLedgerRow {
   amount_raw: string;
 }
 
-interface RejectedEventRow {
-  id: string;
-  event_id: string;
-  contract_id: string;
+interface RejectedEventSummaryRow {
+  reason: string;
   decode_status: string;
-  rejection_reason: string | null;
+  count: number;
 }
 
 interface WebhookUndeliveredRow {
@@ -569,30 +567,40 @@ export class ReconciliationEngine {
     client: Queryable,
     addIssue: (issue: Omit<ReconciliationIssueRow, "id" | "run_id" | "tenant_id" | "created_at">) => Promise<void>,
   ): Promise<number> {
-    const result = await client.query<RejectedEventRow>(
-      `SELECT id, event_id, contract_id, decode_status, rejection_reason
+    const totalResult = await client.query<{ count: string }>(
+      `SELECT count(*)::text AS count
+       FROM chain_events
+       WHERE tenant_id = $1 AND network_id = $2
+         AND decode_status IN ('rejected', 'ignored')`,
+      [this.config.tenantId, this.config.networkId],
+    );
+    const total = Number(totalResult.rows[0]?.count ?? "0");
+    if (total === 0) return 0;
+
+    const result = await client.query<RejectedEventSummaryRow>(
+      `SELECT COALESCE(rejection_reason, 'UNKNOWN') AS reason,
+              decode_status,
+              count(*)::int AS count
        FROM chain_events
        WHERE tenant_id = $1 AND network_id = $2
          AND decode_status IN ('rejected', 'ignored')
-       ORDER BY ledger ASC, event_id ASC`,
+       GROUP BY COALESCE(rejection_reason, 'UNKNOWN'), decode_status
+       ORDER BY count DESC, reason ASC`,
       [this.config.tenantId, this.config.networkId],
     );
+    const byReason: Record<string, number> = {};
     for (const row of result.rows) {
-      await addIssue({
-        type: "rejected_transfer",
-        severity: "info",
-        payment_id: null,
-        customer_id: null,
-        event_id: row.event_id,
-        details: {
-          chainEventId: row.id,
-          contractId: row.contract_id,
-          decodeStatus: row.decode_status,
-          reason: row.rejection_reason,
-        },
-      });
+      byReason[`${row.decode_status}:${row.reason}`] = row.count;
     }
-    return result.rows.length;
+    await addIssue({
+      type: "rejected_transfer_summary",
+      severity: "info",
+      payment_id: null,
+      customer_id: null,
+      event_id: null,
+      details: { total, byReason },
+    });
+    return total;
   }
 
   private async checkWebhookDelivery(

@@ -2,6 +2,24 @@
 
 All notable changes to MUXFLOW are documented in this file. The format follows Keep a Changelog and the project uses semantic versioning.
 
+## [Unreleased]
+
+### Added
+
+- 100-wallet funded testnet evidence run: 100 independent wallets, 100 customer `W...` addresses, 212 real testnet transactions, 210 attributed customer deposits totaling `126.2345670 USDC`, 1 unmatched max-uint64 payment, 1 ignored non-muxed transfer, 210 signed webhooks, and 2,239 passing verification checks (`docs/evidence/real-wallets-100-20261223.json`).
+- Expanded protocol documentation: `docs/PROTOCOL_DEEP_DIVE.md` and a protocol-level `docs/INTEGRATION_GUIDE.md` with diagrams, SAC construction examples, finality rules, state machine, reconciliation matrix, security model, and capacity guidance.
+- Bounded `rejected_transfer_summary` reconciliation issue and migration `0002_reconciliation_issue_summary.sql`.
+
+### Fixed
+
+- Reconciliation no longer inserts every historical rejected/ignored chain event into `reconciliation_issues` on each run. It emits one bounded summary issue with counts by reason, preventing unbounded table growth and preserving visibility of operational issues such as unmatched payments.
+- Logical restore now runs schema migrations before truncating and restoring, so a backup can be restored into a fresh, unmigrated database.
+- Added regression tests for bounded rejected-event reconciliation and restoring into an empty database.
+
+### Verification
+
+- 100-wallet funded testnet run: 212 real transactions submitted, 210/210 valid customer deposits attributed to the exact customer, 1 unmatched retained, 1 non-muxed ignored, 0 duplicate credits, 0 amount mismatches, 210/210 valid HMAC webhook signatures, reconciliation PASS with 0 unresolved issues, 11/11 database integrity checks passed, and checksummed backup/restore matched source counts and totals.
+
 ## [0.1.0] - 2026-12-22
 
 ### Added

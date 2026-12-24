@@ -238,4 +238,33 @@ describe("backup and restore integration", () => {
       await rm(workdir, { recursive: true, force: true });
     }
   });
+
+  it("restores a logical backup into an empty, unmigrated database", async () => {
+    const workdir = await mkdtemp(path.join(tmpdir(), "muxflow-backup-empty-"));
+    const backupPath = path.join(workdir, "backup.jsonl");
+    try {
+      await withTestDatabase(async (sourceDatabase) => {
+        await seed(sourceDatabase);
+        await createLogicalBackup(sourceDatabase, backupPath);
+      });
+
+      const target = await createTestDatabase({ migrate: false });
+      try {
+        const restored = await restoreLogicalBackup(target.database, backupPath);
+        expect(restored.checksumVerified).toBe(true);
+        expect(restored.restoredTables).toBeGreaterThan(0);
+
+        const payments = await target.database.query<{ count: number }>(
+          "SELECT count(*)::int AS count FROM payments",
+        );
+        expect(payments.rows[0]?.count).toBe(2);
+        const integrity = await verifyDatabaseIntegrity(target.database);
+        expect(integrity.ok).toBe(true);
+      } finally {
+        await target.drop();
+      }
+    } finally {
+      await rm(workdir, { recursive: true, force: true });
+    }
+  });
 });

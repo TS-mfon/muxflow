@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
-import type { Database } from "@muxflow/database";
+import { runMigrations, type Database } from "@muxflow/database";
 
 export const BACKUP_TABLES = [
   "schema_migrations",
@@ -112,6 +112,8 @@ export async function restoreLogicalBackup(
   if (expectedChecksum && expectedChecksum !== actualChecksum) {
     throw new Error(`backup checksum mismatch: expected ${expectedChecksum}, got ${actualChecksum}`);
   }
+
+  await runMigrations(database);
 
   const types = await columnTypes(database);
   let restoredRows = 0;

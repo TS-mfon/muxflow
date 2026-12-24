@@ -55,6 +55,7 @@ export const RECONCILIATION_ISSUE_TYPES = [
   "duplicate_ledger_entry",
   "unmatched_payment",
   "rejected_transfer",
+  "rejected_transfer_summary",
   "failed_transaction_credit",
   "attribution_integrity_error",
   "amount_mismatch",

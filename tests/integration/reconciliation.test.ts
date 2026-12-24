@@ -236,7 +236,35 @@ describe("reconciliation integration", () => {
       const report = await reconciliation.run();
       expect(report.status).toBe("passed");
       expect(report.summary.rejectedEvents).toBe(1);
-      expect(report.issues.some((issue) => issue.type === "rejected_transfer" && issue.severity === "info")).toBe(true);
+      const summary = report.issues.find((issue) => issue.type === "rejected_transfer_summary");
+      expect(summary?.severity).toBe("info");
+      expect(summary?.details.total).toBe(1);
+    });
+  });
+
+  it("aggregates rejected events into one bounded informational issue", async () => {
+    await withTestDatabase(async (database) => {
+      const { runtime, engine, reconciliation } = await setup(database);
+      for (let index = 0; index < 25; index += 1) {
+        await engine.processEvent(
+          makeEvent({
+            eventId: `rejected-summary-${index}`,
+            ledger: 2000 + index,
+            muxedId: null,
+            contractId: runtime.asset.contractId,
+            destinationContractId: runtime.destinationContractId,
+            asset: runtime.asset.sep0011Asset,
+          }),
+          { status: "SUCCESS", ledger: 2000 + index },
+        );
+      }
+
+      const report = await reconciliation.run();
+      const summaryIssues = report.issues.filter((issue) => issue.type === "rejected_transfer_summary");
+      expect(summaryIssues).toHaveLength(1);
+      expect(report.summary.rejectedEvents).toBe(25);
+      expect(summaryIssues[0]?.details.total).toBe(25);
+      expect(report.issues.length).toBeLessThanOrEqual(2);
     });
   });
 

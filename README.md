@@ -72,6 +72,34 @@ MUXFLOW stores the base contract and uint64 ID separately and enforces the proto
 └────────────────────────────────────────────────────────────┘
 ```
 
+The same topology as a Mermaid diagram, including the verification loop:
+
+```mermaid
+flowchart LR
+    subgraph Operator["Operator-controlled infrastructure"]
+        App["Your application / SDK / CLI"]
+        API["MUXFLOW API"]
+        IDX["MUXFLOW Indexer"]
+        PE["Payment Engine"]
+        W["MUXFLOW Worker"]
+        DB[("PostgreSQL")]
+    end
+
+    RPC["Stellar RPC endpoint<br/>(operator-run or independently selected)"]
+    Hook["Merchant webhook receiver"]
+
+    App -->|"REST + API key"| API
+    API --> DB
+    RPC -->|"getEvents + getTransaction"| IDX
+    IDX --> PE
+    PE -->|"atomic event + payment + ledger + outbox"| DB
+    DB --> W
+    W -->|"HMAC-signed payment.confirmed"| Hook
+    App -->|"read payments / reconciliation"| API
+```
+
+The indexer is the only component that needs outbound access to Stellar RPC. The API, indexer, and worker all use the same operator-owned PostgreSQL database. No MUXFLOW-controlled cloud service is in the path.
+
 ## Status and evidence
 
 | Check | Status | Evidence |
@@ -81,6 +109,7 @@ MUXFLOW stores the base contract and uint64 ID separately and enforces the proto
 | 100-customer live testnet USDC attribution | PASS | [docs/evidence/testnet-usdc-100.json](docs/evidence/testnet-usdc-100.json) |
 | 500-customer live testnet USDC attribution | PASS | [docs/evidence/testnet-usdc-500.json](docs/evidence/testnet-usdc-500.json) |
 | 20 real funded wallets / 47 live testnet deposits | PASS | [docs/evidence/real-wallets-20261223.json](docs/evidence/real-wallets-20261223.json) |
+| 100 real funded wallets / 212 live testnet deposits | PASS | [docs/evidence/real-wallets-100-20261223.json](docs/evidence/real-wallets-100-20261223.json) |
 | 5-customer live testnet USDC attribution | PASS | [docs/evidence/testnet-usdc-5.json](docs/evidence/testnet-usdc-5.json) |
 | 1-customer live testnet XLM attribution | PASS | [docs/evidence/testnet-xlm-1.json](docs/evidence/testnet-xlm-1.json) |
 | 100-customer deterministic local simulation | PASS | [docs/evidence/sim-100-local.json](docs/evidence/sim-100-local.json) |
@@ -95,6 +124,32 @@ MUXFLOW stores the base contract and uint64 ID separately and enforces the proto
 **Largest live testnet result (500 real USDC transfers):** 500 customers created, 500 unique muxed IDs and `W...` addresses, 500/500 transfers submitted, discovered, and attributed to the exact customer, 500 ledger credits, 500 webhooks delivered, 0 amount mismatches, 0 duplicate credits, reconciliation passed. The 500 transactions landed in ledgers `6395169`–`6395193`. See [docs/evidence/testnet-usdc-500.json](docs/evidence/testnet-usdc-500.json).
 
 **Real funded-wallet run (20 wallets, 47 transactions):** 20 independent Stellar testnet wallets were created, funded via friendbot with 10,000 XLM each, given USDC trustlines, and swapped 5 XLM → ~10.55 USDC each. They submitted 47 real transactions: 45 valid customer deposits (20 × 1 USDC, 20 × 0.25 USDC, 5 × 0.1234567 USDC), 1 deposit to an unallocated max-uint64 `W...` address (unmatched, no credit), and 1 non-muxed transfer (ignored). MUXFLOW attributed 45/45 valid deposits, posted 45 ledger credits totaling `25.6172835 USDC`, delivered 45 HMAC-signed webhooks, reconciled with 0 unresolved issues, and passed 455 verification checks. All wallet, customer, and transaction hashes are in [docs/evidence/real-wallets-20261223.json](docs/evidence/real-wallets-20261223.json).
+
+**100-wallet funded deposition run (212 real testnet transactions):** 100 independent Stellar testnet keypairs were generated, funded through friendbot with 10,000 XLM each, given USDC trustlines, and swapped XLM → USDC. They submitted **212 real transactions** to the protocol-native Circle USDC SAC on Stellar testnet (`CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`), landing in ledgers `6423412`–`6423484`:
+
+| Mix | Count | Result |
+| --- | ---: | --- |
+| Primary 1.0000000 USDC deposits (one per customer) | 100 | Attributed |
+| Secondary 0.2500000 USDC deposits (one per customer) | 100 | Attributed |
+| Varied 0.1234567 USDC deposits (customers 001–010) | 10 | Attributed |
+| Max-uint64 `18446744073709551615` `W...` destination (unallocated) | 1 | Unmatched, no credit |
+| Non-muxed `G...` transfer | 1 | Ignored, no credit |
+| **Total** | **212** | **210 attributed, 1 unmatched, 1 ignored** |
+
+Measured outcome: 100 customers, 100 unique `W...` addresses, muxed IDs exactly `0..99` (allocated concurrently, therefore not sequential by customer number), 210 attributed payments, **210 ledger credits totaling `126.2345670 USDC`**, 210 HMAC-signed `payment.confirmed` webhooks delivered, 1 unmatched payment retained for investigation, 0 duplicate credits, 0 amount mismatches, 0 critical reconciliation issues, and **2,239/2,239 verification checks passed**. Archiving `customer_100` preserved its destination and payment history; the next customer received muxed ID `100`, proving IDs are never recycled. The full JSON evidence file, including every transaction hash, wallet public key, address, amount, ledger, and webhook verification, is [docs/evidence/real-wallets-100-20261223.json](docs/evidence/real-wallets-100-20261223.json). The 151 MB logical backup was restored into a fresh database with checksum verification and identical counts/totals.
+
+Representative transaction hashes from the 100-wallet run:
+
+| Scenario | Amount | Transaction hash |
+| --- | ---: | --- |
+| `customer_001` primary | 1.0000000 USDC | `abeec3d3e90e6c9f6bbc8980fe696a1ab2a5987dc63d468e9a9477d0ce5f7c94` |
+| `customer_001` secondary | 0.2500000 USDC | `220367054479e81a679c6b836b7a4fee63a1e124227df20a2c3e7c0db053593a` |
+| `customer_001` varied | 0.1234567 USDC | `86e588b6fd5d88cc104699a447536851deacfd08f7d3f63534e72279bba141b9` |
+| `customer_100` primary | 1.0000000 USDC | `4f6bb7f9bff576bfad4e6c9034b265fe009c7f16256a81c5326b55f1c9751e8c` |
+| Unallocated max-uint64 `W...` | 0.5000000 USDC | `f3499d9b4d47fed01eb0a4fb8357dc58d14e52efefb3d674e7e27892eb739a6a` |
+| Non-muxed `G...` transfer | 0.5000000 USDC | `740e8b41c932ad96bb2dbcac4181a429c1d6dddba0fdb49ff38f6d5ff0ecc89b` |
+
+The complete list of all 212 hashes (with customer attribution and ledger number) is in [docs/TESTNET_EVIDENCE.md](docs/TESTNET_EVIDENCE.md).
 
 **Scale:** there is no hardcoded customer-count cap. The testnet harness batches temporary source-account creation/funding at Stellar's protocol limit of 100 operations per classic transaction, and the local simulator handles 1,000 customers / 3,000 valid payments with 1,011 passing assertions. The M1 harness independently verifies 10,000 unique allocations.
 
@@ -592,7 +647,8 @@ muxflow/
 
 ## Documentation
 
-- [docs/INTEGRATION_GUIDE.md](docs/INTEGRATION_GUIDE.md) — end-to-end integration, webhooks, and production checklist
+- [docs/INTEGRATION_GUIDE.md](docs/INTEGRATION_GUIDE.md) — protocol-level integration: API, SDK, payment construction, idempotency, webhooks, reconciliation, security, scaling, and production rollout
+- [docs/PROTOCOL_DEEP_DIVE.md](docs/PROTOCOL_DEEP_DIVE.md) — CAP-84, `W...` encoding, SAC event decoding, finality, RPC retention, checkpoints, accounting invariants, and recovery
 - [docs/TESTNET_EVIDENCE.md](docs/TESTNET_EVIDENCE.md) — live testnet wallet, transactions, ledger ranges, and results
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — system architecture and data flow
 - [docs/PRD.md](docs/PRD.md) — product requirements and acceptance milestones
