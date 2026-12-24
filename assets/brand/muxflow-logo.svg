@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="MUXFLOW logo">
+  <defs>
+    <radialGradient id="glow" cx="52%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#3cd8ff" stop-opacity="0.13"/>
+      <stop offset="100%" stop-color="#3cd8ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="230" fill="#081326"/>
+  <circle cx="532" cy="512" r="492" fill="url(#glow)"/>
+  <g transform="translate(512 512) scale(0.9481) translate(-463 -500)">
+    <g fill="none" stroke="#3cd8ff" stroke-width="42" stroke-linecap="round">
+      <path d="M310 500 C510 500 640 255 710 255"/>
+      <path d="M310 500 C510 500 640 405 710 405"/>
+      <path d="M310 500 C510 500 640 500 710 500"/>
+      <path d="M310 500 C510 500 640 595 710 595"/>
+      <path d="M310 500 C510 500 640 745 710 745"/>
+    </g>
+    <path d="M424.3 434 L424.3 566 L310 632 L195.7 566 L195.7 434 L310 368 Z" fill="#0c1d3d" stroke="#3cd8ff" stroke-width="30" stroke-linejoin="round"/>
+    <circle cx="310" cy="500" r="27" fill="#3cd8ff"/>
+    <g>
+      <circle cx="710" cy="255" r="36" fill="#0c1d3d"/><circle cx="710" cy="255" r="24" fill="#3cd8ff"/><circle cx="710" cy="255" r="9" fill="#f6faff"/>
+      <circle cx="710" cy="405" r="36" fill="#0c1d3d"/><circle cx="710" cy="405" r="24" fill="#3cd8ff"/><circle cx="710" cy="405" r="9" fill="#f6faff"/>
+      <circle cx="710" cy="500" r="36" fill="#0c1d3d"/><circle cx="710" cy="500" r="24" fill="#3cd8ff"/><circle cx="710" cy="500" r="9" fill="#f6faff"/>
+      <circle cx="710" cy="595" r="36" fill="#0c1d3d"/><circle cx="710" cy="595" r="24" fill="#3cd8ff"/><circle cx="710" cy="595" r="9" fill="#f6faff"/>
+      <circle cx="710" cy="745" r="36" fill="#0c1d3d"/><circle cx="710" cy="745" r="24" fill="#3cd8ff"/><circle cx="710" cy="745" r="9" fill="#f6faff"/>
+    </g>
+  </g>
+</svg>

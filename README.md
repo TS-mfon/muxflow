@@ -1,10 +1,14 @@
 # MUXFLOW
 
+![MUXFLOW — self-hosted Stellar payment attribution](assets/brand/muxflow-wordmark-1600.png)
+
 **Self-hosted Stellar payment attribution and reconciliation infrastructure.**
 
 One underlying Stellar contract. Up to 2^64 virtual deposit destinations. Deterministic, exactly-once payment attribution.
 
 MUXFLOW is an open-source (Apache-2.0), developer-first infrastructure package — not a hosted platform, not a DApp, and not a custodial wallet. Install it on your own infrastructure, connect it to a Stellar RPC endpoint, create customers, issue `W...` muxed contract deposit addresses, and receive verified payment records backed by an append-only ledger and a read-only reconciliation engine.
+
+Brand assets: [`assets/brand/`](assets/brand/) contains the PNG logo, square icon, transparent mark, wordmark, and editable SVG source.
 
 ## What MUXFLOW is — and is not
 
